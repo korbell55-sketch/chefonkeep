@@ -1,0 +1,6 @@
+# 쉐프온킵 (ChefOnKeep) — https://korbell55-sketch.github.io/chefonkeep/
+# 냉장고쉐프가 고른 장보기 큐레이션 쇼핑몰
+User-agent: *
+Allow: /
+
+Sitemap: https://korbell55-sketch.github.io/chefonkeep/sitemap.xml

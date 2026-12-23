@@ -100,6 +100,16 @@ python3 work/chefonkeep/e2e_test.py
 - 로컬 HTTP 서버 + headless Chromium(Playwright)으로 카테고리 필터, 실시간 검색, `?q=두부` 쿼리 파라미터, 링크 우선순위(링크 덮어쓰기·템플릿 변경·links.json 없음 폴백), 콘솔 에러 0, 외부 요청 0, 가로 넘침 0, 반응형(모바일·태블릿·PC)을 검증합니다.
 - 스크린샷: `browser/chefonkeep-desktop.png`, `browser/chefonkeep-mobile.png` (+ `work/chefonkeep/shots/`에 전체 페이지·태블릿·검색 화면 사본)
 
+## SEO·검색엔진 등록
+
+- `index.html` `<head>`: 검색 친화적 `<title>`·`description`·`keywords`, `canonical`, Open Graph(`og:title/description/url/type/image`), Twitter Card(`summary_large_image`), `google-site-verification` 메타, JSON-LD 2블록(`WebSite` + `SearchAction` 대상 `?q={search_term_string}`, 추천 상품 28종 `ItemList`).
+- `assets/og-image.png`: 1200×630 OG 이미지(`make_og.py`로 생성).
+- `robots.txt`: `Allow: /` + `Sitemap: https://korbell55-sketch.github.io/chefonkeep/sitemap.xml`
+- `sitemap.xml`: 홈 + 카테고리 3종(`?cat=fresh` / `?cat=pantry` / `?cat=kitchen`)
+- `google6cd08f61aba7bcab.html`: Google Search Console 소유권 확인 파일(HTML 파일 방식). 메타태그 방식도 함께 넣어 두었습니다.
+- `app.js`: 카테고리 페이지(`?cat=`)는 자기 주소를, 검색(`?q=`)은 홈 주소를 canonical로 유지합니다.
+- 재생성: `python3 make_og.py` (OG 이미지) · `python3 e2e_test.py` (E2E + SEO 점검)
+
 ## 배포
 
 - 저장소: `korbell55-sketch/chefonkeep` (공개) · GitHub Pages `main` 브랜치 `/` (root)

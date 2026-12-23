@@ -17,6 +17,8 @@
     temu: { badge: '테무 로컬', cls: 'badge-temu' }
   };
   const DEFAULT_BADGE = { badge: '판매처', cls: 'badge-default' };
+  /* SEO: 카테고리 페이지(?cat=)는 자기 주소를, 검색(?q=)은 홈을 canonical로 둡니다. */
+  const SITE_URL = 'https://korbell55-sketch.github.io/chefonkeep/';
 
   const state = {
     products: [],
@@ -82,7 +84,15 @@
     });
   }
 
+  function updateCanonical() {
+    const link = document.querySelector('link[rel="canonical"]');
+    if (!link) return;
+    const href = (!state.q && state.cat !== 'all') ? `${SITE_URL}?cat=${state.cat}` : SITE_URL;
+    if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  }
+
   function updateUrl() {
+    updateCanonical();
     try {
       const params = new URLSearchParams();
       if (state.q) params.set('q', state.q);

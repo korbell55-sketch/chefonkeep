@@ -18,7 +18,8 @@ os.environ.setdefault(
 )
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-ROOT = "/workspace/work/chefonkeep"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE_URL = "https://korbell55-sketch.github.io/chefonkeep/"
 SHOTS = os.path.join(ROOT, "shots")
 BROWSER_DIR = "/workspace/browser"
 CHROME = "/workspace/work/pw-chrome/chrome-headless-shell-linux64/chrome-headless-shell"
@@ -95,12 +96,28 @@ def new_page(browser, viewport=None, is_mobile=False, dsf=1, links_stub=None, pr
     return ctx, page, errors, external
 
 
+def _wait_fn(page, expr, arg=None):
+    """wait_for_function이 드물게 CSP eval 레이스로 실패하면 잠깐 쉬었다 다시 시도합니다."""
+    for attempt in range(3):
+        try:
+            if arg is None:
+                page.wait_for_function(expr, timeout=15000)
+            else:
+                page.wait_for_function(expr, arg=arg, timeout=15000)
+            return
+        except Exception as e:
+            if "Content Security Policy" in str(e) and attempt < 2:
+                page.wait_for_timeout(250)
+                continue
+            raise
+
+
 def wait_cards_loaded(page):
-    page.wait_for_function("document.getElementById('resultSummary').textContent !== '상품을 불러오는 중…'")
+    _wait_fn(page, "document.getElementById('resultSummary').textContent !== '상품을 불러오는 중…'")
 
 
 def wait_summary(page, text):
-    page.wait_for_function("t => document.getElementById('resultSummary').textContent === t", arg=text)
+    _wait_fn(page, "t => document.getElementById('resultSummary').textContent === t", arg=text)
 
 
 def card_count(page):
@@ -147,11 +164,109 @@ def test_static_files():
     check("index.html: 뷰포트 메타", 'name="viewport"' in html)
     check("index.html: lang=ko", '<html lang="ko">' in html)
     check("index.html: CSP 메타", "Content-Security-Policy" in html)
-    check("index.html: 인라인 스크립트 없음", "script:not([src])" not in html and "<script>" not in html)
-    check("index.html: 외부 CDN 없음", not re.search(r'(?:src|href)="https?://', html), re.findall(r'(?:src|href)="https?://[^"]+', html))
+    executable_inline = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*type=\"application/ld\+json\")[^>]*>", html)
+    check("index.html: 실행형 인라인 스크립트 없음 (JSON-LD 제외)", not executable_inline and "<script>" not in html, executable_inline)
+    ext_cdn = re.findall(r'(?:src|href)="https?://[^"]+', re.sub(r'<link rel="canonical"[^>]*>', '', html))
+    check("index.html: 외부 CDN 없음 (canonical 제외)", not ext_cdn, ext_cdn)
     check("style.css: 외부 URL 없음", "url(http" not in css and "@import" not in css)
     check("app.js: innerHTML 미사용", "innerHTML" not in js and "insertAdjacentHTML" not in js)
     check("app.js: ?q 쿼리 파라미터 지원", "URLSearchParams(location.search)" in js and "params.get('q')" in js)
+
+
+def test_seo():
+    print("\n== 0-B. SEO 정적 요소 ==")
+    import html as html_mod
+    import xml.etree.ElementTree as ET
+    raw = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+
+    def meta_attr(attr, name):
+        m = re.search(r'<meta\s+[^>]*' + attr + r'="' + re.escape(name) + r'"[^>]*content="([^"]*)"', raw)
+        if not m:
+            m = re.search(r'<meta\s+[^>]*content="([^"]*)"[^>]*' + attr + r'="' + re.escape(name) + r'"', raw)
+        return html_mod.unescape(m.group(1)) if m else ""
+
+    title = re.search(r"<title>([^<]+)</title>", raw)
+    title = html_mod.unescape(title.group(1)) if title else ""
+    check("SEO title: 쉐프온킵·장보기 포함", "쉐프온킵" in title and "장보기" in title and len(title) <= 70, f"{title} ({len(title)})")
+    desc = meta_attr("name", "description")
+    check("SEO description: 존재·길이 80~200자", 80 <= len(desc) <= 200, f"{len(desc)}자")
+    check("SEO description: 핵심 키워드", all(k in desc for k in ["쉐프온킵", "ChefOnKeep", "신선·냉장", "견과", "밀폐용기"]))
+    kw = meta_attr("name", "keywords")
+    check("SEO keywords: 쉐프온킵·ChefOnKeep·상품 포함", all(k in kw for k in ["쉐프온킵", "ChefOnKeep", "두부", "하루견과", "밀폐용기"]), kw[:80])
+    check("SEO robots: index, follow", meta_attr("name", "robots") == "index, follow")
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
+    check("SEO canonical: 홈 URL", canon and canon.group(1) == SITE_URL, canon.group(1) if canon else None)
+    check("SEO google-site-verification 메타", meta_attr("name", "google-site-verification") == "DT6Ls7yJy1QUPBwfld2i5FcXCNH7sFr9HnRiLBB9YIk", meta_attr("name", "google-site-verification"))
+
+    og = {k: meta_attr("property", "og:" + k) for k in ["title", "description", "url", "type", "image", "site_name", "locale"]}
+    check("OG: 필수 5종 모두 값 있음", all(og[k] for k in ["title", "description", "url", "type", "image"]), og)
+    check("OG: url=홈 URL, type=website", og["url"] == SITE_URL and og["type"] == "website", (og["url"], og["type"]))
+    check("OG: image 절대 URL + 로컬 파일 존재", og["image"] == SITE_URL + "assets/og-image.png" and os.path.exists(os.path.join(ROOT, "assets", "og-image.png")), og["image"])
+    check("OG: image 1200×630 선언", meta_attr("property", "og:image:width") == "1200" and meta_attr("property", "og:image:height") == "630")
+    try:
+        from PIL import Image
+        im = Image.open(os.path.join(ROOT, "assets", "og-image.png"))
+        check("OG: og-image.png 실제 크기 1200×630", im.size == (1200, 630), im.size)
+    except Exception as e:  # Pillow 없어도 파일 존재로 대체
+        check("OG: og-image.png 실제 크기 1200×630", False, str(e))
+
+    tw = {k: meta_attr("name", "twitter:" + k) for k in ["card", "title", "description", "image"]}
+    check("Twitter Card: summary_large_image + title/desc/image", tw["card"] == "summary_large_image" and all(tw[k] for k in ["title", "description", "image"]), tw)
+    check("Twitter Card: image 절대 URL", tw["image"] == og["image"], tw["image"])
+
+    ld_blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S)
+    check("JSON-LD: 블록 2개", len(ld_blocks) == 2, len(ld_blocks))
+    parsed = []
+    try:
+        parsed = [json.loads(b) for b in ld_blocks]
+        ok = True
+    except Exception as e:
+        ok = False
+        check("JSON-LD: 유효한 JSON", False, str(e))
+    if ok:
+        check("JSON-LD: 유효한 JSON", True)
+        site = parsed[0]
+        node = (site.get("@graph") or [site])[0]
+        pa = node.get("potentialAction") or {}
+        tgt = pa.get("target") or {}
+        tpl = tgt.get("urlTemplate") if isinstance(tgt, dict) else tgt
+        check("JSON-LD WebSite: @type/url/name", node.get("@type") == "WebSite" and node.get("url") == SITE_URL and "쉐프온킵" in node.get("name", ""), node.get("name"))
+        check("JSON-LD SearchAction: ?q={search_term_string} 템플릿", pa.get("@type") == "SearchAction" and tpl == SITE_URL + "?q={search_term_string}" and pa.get("query-input") == "required name=search_term_string", (tpl, pa.get("query-input")))
+        il = parsed[1]
+        elems = il.get("itemListElement") or []
+        products = json.load(open(os.path.join(ROOT, "data", "products.json"), encoding="utf-8"))["products"]
+        check("JSON-LD ItemList: @type/numberOfItems=28", il.get("@type") == "ItemList" and il.get("numberOfItems") == 28 and len(elems) == 28, (il.get("numberOfItems"), len(elems)))
+        check("JSON-LD ItemList: 28종 이름·순서 일치", [e.get("name") for e in elems] == [p["name"] for p in products] and [e.get("position") for e in elems] == list(range(1, 29)))
+        check("JSON-LD ItemList: 모든 url이 사이트 내 ?q= 검색 URL", all(e.get("url", "").startswith(SITE_URL + "?q=") for e in elems), elems[0].get("url"))
+        check("JSON-LD ItemList: description 28개", all(e.get("description") for e in elems))
+
+    robots = open(os.path.join(ROOT, "robots.txt"), encoding="utf-8").read()
+    check("robots.txt: User-agent * / Allow: / / Sitemap", "User-agent: *" in robots and "Allow: /" in robots and f"Sitemap: {SITE_URL}sitemap.xml" in robots, robots)
+    check("robots.txt: Disallow 없음", "Disallow" not in robots)
+
+    sm_root = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [u.find("s:loc", ns).text for u in sm_root.findall("s:url", ns)]
+    check("sitemap.xml: urlset·loc 4개", sm_root.tag.endswith("urlset") and len(locs) == 4, locs)
+    check("sitemap.xml: 홈 + ?cat=fresh/pantry/kitchen", locs == [SITE_URL, SITE_URL + "?cat=fresh", SITE_URL + "?cat=pantry", SITE_URL + "?cat=kitchen"], locs)
+    check("sitemap.xml: lastmod 4개", len(sm_root.findall(".//s:lastmod", ns)) == 4)
+
+    vf = os.path.join(ROOT, "google6cd08f61aba7bcab.html")
+    vf_text = open(vf, encoding="utf-8").read().strip() if os.path.exists(vf) else ""
+    check("Google 인증 파일: 내용 일치", vf_text == "google-site-verification: google6cd08f61aba7bcab.html", vf_text)
+
+    import urllib.request
+    for rel, snippet in [("robots.txt", "Sitemap: "), ("sitemap.xml", "<urlset"), ("google6cd08f61aba7bcab.html", "google-site-verification"), ("assets/og-image.png", None)]:
+        try:
+            with urllib.request.urlopen(BASE + "/" + rel, timeout=10) as r:
+                body = r.read()
+                ct = r.headers.get("Content-Type", "")
+                ok = r.status == 200 and (snippet is None or snippet in body.decode("utf-8", "replace"))
+        except Exception as e:
+            ok = False
+            ct = str(e)
+        check(f"로컬 HTTP 200: /{rel}", ok, ct)
+
 
 
 def test_desktop(browser):
@@ -209,7 +324,12 @@ def test_desktop(browser):
     check("푸터: 저작권", "© 2026 WeTechOn" in footer_text)
 
     # structure / layout
-    check("인라인 스크립트 0", page.locator("script:not([src])").count() == 0)
+    check("실행형 인라인 스크립트 0 (JSON-LD 2개 제외)", page.locator('script:not([src]):not([type="application/ld+json"])').count() == 0)
+    check("JSON-LD 스크립트 2개 DOM에 존재", page.locator('script[type="application/ld+json"]').count() == 2)
+    check("브라우저: title에 쉐프온킵·장보기", "쉐프온킵" in page.title() and "장보기" in page.title(), page.title())
+    check("브라우저: canonical=홈", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL, page.evaluate("document.querySelector('link[rel=canonical]').href"))
+    check("브라우저: og:image URL", page.evaluate("document.querySelector('meta[property=\"og:image\"]').content") == SITE_URL + "assets/og-image.png")
+    check("브라우저: JSON-LD 파싱 가능", page.evaluate("Array.from(document.querySelectorAll('script[type=\"application/ld+json\"]')).every(s => { try { JSON.parse(s.textContent); return true; } catch(e) { return false; } })"))
     check("인라인 onclick 0", page.locator("[onclick]").count() == 0)
     check("데스크톱 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
     cols = page.evaluate("getComputedStyle(document.getElementById('products')).gridTemplateColumns.split(' ').length")
@@ -229,6 +349,7 @@ def test_desktop(browser):
     check("필터 신선: 탭 active/aria", page.get_attribute('.tab[data-cat="fresh"]', "aria-pressed") == "true" and "is-active" in (page.get_attribute('.tab[data-cat="fresh"]', "class") or ""))
     check("필터 신선: 전체 탭 해제", page.get_attribute('.tab[data-cat="all"]', "aria-pressed") == "false")
     check("필터 신선: URL ?cat=fresh", url_search(page) == "?cat=fresh", url_search(page))
+    check("필터 신선: canonical=?cat=fresh", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL + "?cat=fresh", page.evaluate("document.querySelector('link[rel=canonical]').href"))
     names = card_names(page)
     check("필터 신선: 두부·대파·우유·양파·쌈채소 포함", all(n in names for n in ["두부", "대파", "우유", "양파", "쌈채소", "계란", "돼지고기"]))
 
@@ -257,6 +378,7 @@ def test_desktop(browser):
     check("실시간 검색 '두부': 1개", card_count(page) == 1, card_count(page))
     check("실시간 검색 '두부': 카드명 두부", card_names(page) == ["두부"], card_names(page))
     check("실시간 검색 '두부': URL ?q=두부", url_search(page) == "?q=두부", url_search(page))
+    check("검색 중: canonical은 홈으로 유지", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL, page.evaluate("document.querySelector('link[rel=canonical]').href"))
     check("검색어 지우기 버튼 표시", page.locator("#searchClear").is_visible())
     check("두부 링크: 쿠팡 검색 URL", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80")
 
@@ -348,6 +470,15 @@ def test_desktop(browser):
     wait_cards_loaded(page)
     check("?cat=pantry: 10개", card_count(page) == 10, card_count(page))
     check("?cat=pantry: 탭 active", page.get_attribute('.tab[data-cat="pantry"]', "aria-pressed") == "true")
+    check("?cat=pantry: canonical=?cat=pantry", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL + "?cat=pantry")
+
+    page.goto(BASE + "/?cat=kitchen", wait_until="load")
+    wait_cards_loaded(page)
+    check("?cat=kitchen: 8개 + canonical", card_count(page) == 8 and page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL + "?cat=kitchen")
+
+    page.goto(BASE + "/?q=" + urllib.parse.quote("두부"), wait_until="load")
+    wait_cards_loaded(page)
+    check("?q=두부: canonical=홈", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL)
 
     page.goto(BASE + "/?q=%EB%91%90%EB%B6%80&cat=fresh", wait_until="load")
     wait_cards_loaded(page)
@@ -506,6 +637,7 @@ def main():
     os.makedirs(SHOTS, exist_ok=True)
     os.makedirs(BROWSER_DIR, exist_ok=True)
     test_static_files()
+    test_seo()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         test_desktop(browser)
