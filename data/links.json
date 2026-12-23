@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "service": "쉐프온킵 (ChefOnKeep)",
+    "updatedAt": "2026-12-23",
+    "note": "제휴 단축 링크가 발급되면 links[상품 id]에 URL을 넣으세요. 예: {\"tofu\": \"https://link.coupang.com/a/xxxx\"}. 값이 있으면 products.json의 url보다 우선 적용됩니다. 전체 검색 URL을 바꾸려면 searchTemplates를 고치세요.",
+    "storeLabels": {
+      "coupang": "쿠팡 추천",
+      "ali": "알리 K-Venue",
+      "temu": "테무 로컬"
+    }
+  },
+  "searchTemplates": {
+    "coupang": "https://www.coupang.com/np/search?q={q}",
+    "ali": "https://ko.aliexpress.com/w/wholesale-{q}.html",
+    "temu": "https://www.temu.com/kr/search_result.html?search_key={q}"
+  },
+  "links": {}
+}
