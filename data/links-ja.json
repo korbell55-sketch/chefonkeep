@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "service": "シェフオンキープ (ChefOnKeep) 日本語版",
+    "updatedAt": "2026-12-25",
+    "note": "links[商品id] に実際に発行済みのアフィリエイトリンクがあります（AliExpress Portals・Tracking ID chefonkeep の5商品）。値がある商品は products-ja.json の url より優先されます。未接続の商品は searchTemplates.ali（ja.aliexpress.com 検索）を使います。楽天市場・Amazon.co.jp・Qoo10 などが接続できたら links[商品id] に URL を入れるか searchTemplates を追加するだけで切り替わります。",
+    "storeLabels": {
+      "ali": "AliExpress",
+      "rakuten": "楽天市場",
+      "amazon": "Amazon.co.jp",
+      "qoo10": "Qoo10",
+      "toss": "トスショッピング",
+      "gmarket": "Gマーケット",
+      "coupang": "Coupang"
+    },
+    "affiliate": {
+      "updatedAt": "2026-12-25",
+      "connected": [
+        {
+          "key": "aliexpress",
+          "label": "AliExpress Portals（アフィリエイト）",
+          "trackingId": "chefonkeep",
+          "productCount": 5,
+          "ids": [
+            "olive-oil",
+            "pasta",
+            "almond",
+            "silicone-container",
+            "measuring-cup"
+          ],
+          "note": "2026-12-24 承認・Tracking ID chefonkeep 発行。商品別リンクを links[商品id] に設定。"
+        }
+      ],
+      "pending": [
+        {
+          "key": "rakuten",
+          "label": "楽天市場（楽天アフィリエイト）",
+          "status": "not_connected",
+          "note": "日本国内の銀行口座が必要なため未接続。接続後 links-ja.json の links を差し替え。"
+        },
+        {
+          "key": "amazon-jp",
+          "label": "Amazon.co.jp アソシエイト",
+          "status": "not_connected",
+          "note": "海外在住はギフト券支払いのみ。接続後 links-ja.json の links を差し替え。"
+        },
+        {
+          "key": "qoo10",
+          "label": "Qoo10",
+          "status": "not_connected",
+          "note": "未接続。"
+        },
+        {
+          "key": "temu-jp",
+          "label": "Temu（日本向け）",
+          "status": "not_connected",
+          "note": "登録国の一致が必要。"
+        }
+      ]
+    }
+  },
+  "searchTemplates": {
+    "ali": "https://ja.aliexpress.com/w/wholesale-{q}.html"
+  },
+  "links": {
+    "olive-oil": "https://s.click.aliexpress.com/e/_c3YHOsbs",
+    "pasta": "https://s.click.aliexpress.com/e/_c388ru3o",
+    "almond": "https://s.click.aliexpress.com/e/_c3ge3Ul4",
+    "silicone-container": "https://s.click.aliexpress.com/e/_c36DtAeO",
+    "measuring-cup": "https://s.click.aliexpress.com/e/_c3QUL5SK"
+  }
+}
