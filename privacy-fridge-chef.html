@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'" />
+  <title>냉장고쉐프 개인정보처리방침 | 위테크온 (WeTechOn)</title>
+  <meta name="description" content="《냉장고쉐프》(com.weteckon.fridge) 개인정보처리방침. 별도 회원가입·로그인 없이 모든 데이터를 기기 내부에만 저장하며 개인정보를 외부 서버로 수집·전송·공유하지 않습니다. 버그 제보 및 개선·수정 의견 문의: korbell55@gmail.com" />
+  <meta name="author" content="위테크온 (WeTechOn)" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="canonical" href="https://korbell55-sketch.github.io/chefonkeep/privacy-fridge-chef.html" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <style>
+    :root {
+      --cream: #FAF9F6;
+      --paper: #FFFFFF;
+      --ink: #334155;
+      --muted: #64748B;
+      --faint: #94A3B8;
+      --line: #F1EDE6;
+      --card-border: #EFEAE1;
+      --mint-bg: #E7F6EE; --mint-soft: #DDF3E9; --mint-border: #CDEBDD; --mint-deep: #2F8A67;
+      --peach-bg: #FFEDE3; --peach-border: #FFD8C4; --peach-deep: #C96A45;
+      --sky-bg: #E6F3FC; --sky-border: #CFE7F8; --sky-deep: #3A82B5;
+      --lav-bg: #F1ECFB; --lav-border: #DFD3F5; --lav-deep: #7863B8;
+      --butter-bg: #FFF5DA; --butter-border: #FBE7B2; --butter-deep: #94700F;
+      --shadow-card: 0 14px 30px -26px rgba(70, 80, 100, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(180deg, #FBF8F2 0%, #FAF9F6 42%, #F4F8F6 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--mint-deep); font-weight: 600; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 48px; }
+    header.site {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 6px 2px 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--mint-bg); border: 1px solid var(--mint-border); font-size: 20px;
+    }
+    .brand-name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .back-link { font-size: 0.86rem; text-decoration: none; padding: 8px 14px; border-radius: 999px; background: var(--paper); border: 1px solid var(--card-border); }
+    h1 { font-size: 1.65rem; line-height: 1.3; margin: 6px 0 6px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 18px; }
+    .contact-card {
+      background: var(--butter-bg); border: 1.5px solid var(--butter-border); border-radius: 18px;
+      padding: 16px 18px; margin: 0 0 22px; box-shadow: var(--shadow-card);
+    }
+    .contact-card .label { font-size: 0.84rem; font-weight: 800; color: var(--butter-deep); letter-spacing: 0.01em; margin: 0 0 4px; }
+    .contact-card .mail { font-size: 1.22rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .contact-card .mail a { color: var(--butter-deep); text-decoration: underline; text-underline-offset: 3px; }
+    .contact-card .note { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
+    .summary {
+      background: var(--mint-bg); border: 1px solid var(--mint-border); border-radius: 18px;
+      padding: 16px 18px; margin: 0 0 22px;
+    }
+    .summary h2 { margin: 0 0 8px; font-size: 1.02rem; color: var(--mint-deep); }
+    .summary ul { margin: 0; padding-left: 20px; }
+    .summary li { margin: 4px 0; }
+    section.card {
+      background: var(--paper); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 18px 20px; margin: 0 0 14px; box-shadow: var(--shadow-card);
+    }
+    section.card h2 { font-size: 1.08rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+    section.card h3 { font-size: 0.96rem; margin: 14px 0 4px; color: var(--ink); }
+    section.card p { margin: 6px 0; }
+    section.card ul { margin: 6px 0; padding-left: 20px; }
+    section.card li { margin: 3px 0; }
+    .tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--sky-bg); color: var(--sky-deep); border: 1px solid var(--sky-border); margin-right: 6px;
+      vertical-align: middle;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 8px 0 4px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #FBF8F2; font-weight: 700; white-space: nowrap; }
+    .callout {
+      background: var(--peach-bg); border: 1px solid var(--peach-border); border-radius: 14px;
+      padding: 12px 14px; margin: 10px 0 2px; font-size: 0.93rem; color: #7A3F25;
+    }
+    .callout strong { color: var(--peach-deep); }
+    footer.site {
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 0.86rem;
+    }
+    footer.site p { margin: 4px 0; }
+    footer.site .contact-line { font-size: 1rem; font-weight: 800; color: var(--ink); }
+    footer.site a { color: var(--mint-deep); }
+    @media (max-width: 520px) {
+      h1 { font-size: 1.4rem; }
+      section.card { padding: 15px 15px; }
+      th { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">🧊</span>
+        <span>
+          <span class="brand-name">냉장고쉐프 <span style="color:var(--muted);font-weight:600;">Fridge Chef</span></span><br />
+          <span class="brand-sub">운영 · 위테크온 (WeTechOn)</span>
+        </span>
+      </a>
+      <a class="back-link" href="./index.html">쉐프온킵 홈으로 →</a>
+    </header>
+
+    <main>
+      <h1>《냉장고쉐프》 개인정보처리방침</h1>
+      <p class="meta">앱 이름: 냉장고쉐프 (Fridge Chef) · 패키지: com.weteckon.fridge · 운영: 위테크온 (WeTechOn) · 시행일: 2026년 12월 24일</p>
+
+      <div class="contact-card" role="note" aria-label="버그 제보 및 개선·수정 의견 문의">
+        <p class="label">버그 제보 · 개선 · 수정 의견 · 개인정보 문의</p>
+        <p class="mail">버그 제보 및 개선·수정 의견 문의: <a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></p>
+        <p class="note">앱 사용 중 불편한 점, 버그, 고쳤으면 하는 부분, 개인정보 관련 요청은 모두 이 메일로 보내 주세요. 확인 후 답변드리겠습니다.</p>
+      </div>
+
+      <div class="summary">
+        <h2>한눈에 보는 요약</h2>
+        <ul>
+          <li><strong>회원가입·로그인 없음</strong> — 계정을 만들지 않으며 이름·전화번호·이메일 등을 입력받지 않습니다.</li>
+          <li><strong>서버 없음</strong> — 《냉장고쉐프》는 이용자가 입력한 내용을 외부 서버로 수집·전송·공유하지 않습니다.</li>
+          <li><strong>기기 내부 저장</strong> — 냉장고 재료, 소비기한(D-day), 식단, 장보기 목록 등은 이용자 기기 안에만 저장됩니다.</li>
+          <li><strong>카메라 권한</strong> — 바코드·QR 스캔할 때만 사용하며, 촬영 영상은 기기에서만 처리되고 전송·저장되지 않습니다.</li>
+          <li><strong>광고·결제 없음</strong> — 앱 내 광고(AdMob 등)와 인앱 결제가 없으며, 광고 ID를 사용하지 않습니다.</li>
+        </ul>
+      </div>
+
+      <section class="card">
+        <h2>1. 개인정보의 수집 항목 및 수집 방법</h2>
+        <p>《냉장고쉐프》(패키지명 <code>com.weteckon.fridge</code>, 이하 “앱”)는 이용자의 개인정보를 <strong>수집하지 않습니다</strong>.</p>
+        <ul>
+          <li>별도의 회원가입, 로그인, 본인 인증 절차가 없습니다.</li>
+          <li>이름, 전화번호, 이메일 주소, 주소, 위치 정보, 연락처, 사진 등 개인을 식별할 수 있는 정보를 요구하거나 수집하지 않습니다.</li>
+          <li>이용 분석(통계) 도구, 광고 SDK, 추적 도구를 포함하지 않으며, 광고 ID를 수집·사용하지 않습니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>2. 기기 내부에 저장되는 정보</h2>
+        <p>앱은 기능 제공을 위해 이용자가 직접 입력하거나 스캔한 다음 정보를 <strong>이용자 기기 내부(앱 저장 공간, localStorage)</strong>에만 저장합니다. 이 정보는 외부 서버로 전송되지 않으며 운영자를 포함한 누구도 열람할 수 없습니다.</p>
+        <table>
+          <thead>
+            <tr><th>저장 정보</th><th>이용 목적</th><th>저장 위치 · 보유 기간</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>냉장고 재료 이름, 수량, 소비기한(D-day), 구매 예정·입고 기록</td>
+              <td>냉장고 재고와 소비기한 관리, 임박 재료 알림 표시</td>
+              <td>기기 내부에만 저장 · 이용자가 삭제하거나 앱을 삭제할 때까지</td>
+            </tr>
+            <tr>
+              <td>바코드·QR 스캔으로 읽은 코드 값</td>
+              <td>재료를 빠르게 추가하기 위한 용도</td>
+              <td>기기 내부에만 저장 · 서버 전송 없음</td>
+            </tr>
+            <tr>
+              <td>오늘의 추천 식단, 장보기 목록, 가계부 메모(선택 입력)</td>
+              <td>식단 추천과 장보기·입고·지출 정리 표시</td>
+              <td>기기 내부에만 저장 · 이용자가 삭제하거나 앱을 삭제할 때까지</td>
+            </tr>
+            <tr>
+              <td>JSON 백업 파일(이용자가 내보내기를 선택한 경우)</td>
+              <td>이용자가 직접 보관하거나 복원하기 위한 용도</td>
+              <td>이용자가 선택한 기기 저장 위치에만 저장</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>중요:</strong> 위 정보는 이용자 기기의 앱 저장 공간에만 존재합니다. 앱을 삭제하거나, 앱 안의 데이터 초기화(초기화 기능) 또는 기기 설정의 앱 데이터 삭제를 실행하면 즉시 삭제되며, 운영자가 이를 복구할 수 없습니다.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. 카메라 권한</h2>
+        <p>앱은 바코드·QR 스캔 기능을 위해 기기의 카메라 권한(<code>CAMERA</code>)을 요청합니다.</p>
+        <ul>
+          <li><strong>이용 목적:</strong> 식료품 바코드와 QR 코드를 인식해 재료를 빠르게 추가하기 위해서만 사용합니다.</li>
+          <li><strong>처리 방식:</strong> 카메라로 보이는 영상은 기기 안에서만 실시간으로 처리되며, 사진이나 영상이 외부 서버로 전송되거나 저장되지 않습니다.</li>
+          <li><strong>선택 권한:</strong> 카메라 권한을 허용하지 않아도 직접 입력으로 앱의 모든 기능을 사용할 수 있습니다. 권한은 기기 설정의 “앱 권한”에서 언제든지 철회할 수 있습니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. 개인정보의 이용 목적, 제3자 제공, 처리 위탁</h2>
+        <ul>
+          <li><strong>이용 목적:</strong> 앱은 이용자가 기기에서 입력한 정보를 해당 기기 안에서 표시·계산하는 용도로만 사용합니다.</li>
+          <li><strong>제3자 제공:</strong> 개인정보를 수집하지 않으므로 제3자에게 제공·판매·공유하는 정보가 없습니다.</li>
+          <li><strong>처리 위탁:</strong> 외부 서버나 클라우드 서비스에 처리를 맡기는 업체가 없습니다.</li>
+          <li><strong>국외 이전:</strong> 국외로 이전되는 정보가 없습니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>5. 광고·결제·계정</h2>
+        <ul>
+          <li><strong>광고:</strong> 앱 안에 광고(AdMob 등 제3자 광고)를 게재하지 않습니다.</li>
+          <li><strong>결제:</strong> 앱은 무료이며 인앱 구매가 없습니다. 앱에서 결제 정보를 입력받지 않습니다.</li>
+          <li><strong>계정:</strong> 로그인 계정이 없어 계정 탈퇴 절차가 필요하지 않습니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>6. 외부 링크(《쉐프온킵》) 및 제휴 안내</h2>
+        <p>앱은 장보기와 요리 재료를 찾아볼 수 있도록 운영자가 운영하는 큐레이션 쇼핑몰 <strong>《쉐프온킵》</strong>(<a href="https://korbell55-sketch.github.io/chefonkeep/" rel="noopener">https://korbell55-sketch.github.io/chefonkeep/</a>)으로 이동하는 링크를 제공합니다.</p>
+        <ul>
+          <li>링크를 누르면 기기의 기본 브라우저(또는 선택한 브라우저)에서 외부 웹페이지가 열립니다. 앱이 자동으로 개인정보를 전달하지 않습니다.</li>
+          <li>외부 쇼핑몰 및 각 판매처(토스쇼핑, G마켓, 알리익스프레스, 테무 등)에서의 접속 기록·쿠키·구매 정보 처리는 해당 사이트의 개인정보처리방침과 이용약관을 따릅니다.</li>
+          <li><strong>제휴 고지:</strong> 《쉐프온킵》은 제휴마케팅 링크를 포함하며, 이용자가 이를 통해 구매하면 《쉐프온킵》 운영자가 일정액의 수수료를 지급받을 수 있습니다. 표시된 가격은 참고용이며 실제 가격·배송비는 각 쇼핑몰에서 확인해야 합니다.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>7. 이용자의 권리와 데이터 삭제 방법</h2>
+        <ul>
+          <li><strong>기기 내 자신의 데이터 삭제:</strong> 앱 안의 초기화 기능을 사용하거나, 기기 설정에서 《냉장고쉐프》의 앱 데이터를 삭제하거나, 앱을 삭제하면 기기에 저장된 모든 정보가 삭제됩니다.</li>
+          <li><strong>백업 파일:</strong> 이용자가 내보낸 JSON 백업 파일은 이용자가 직접 삭제할 수 있습니다.</li>
+          <li><strong>문의·요청:</strong> 버그 제보, 개선·수정 의견, 개인정보 관련 문의·요청은 아래 이메일로 보내 주세요. 운영자가 확인 후 처리 결과를 안내드립니다.</li>
+        </ul>
+        <div class="callout">
+          <strong>버그 제보 및 개선·수정 의견 문의: <a href="mailto:korbell55@gmail.com" style="color:inherit;text-decoration:underline;">korbell55@gmail.com</a></strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>8. 아동의 개인정보</h2>
+        <p>《냉장고쉐프》는 만 18세 이상 이용자를 대상으로 하며 아동을 대상으로 하지 않습니다. 앱은 아동을 포함한 누구의 개인정보도 수집하지 않습니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>9. 보안</h2>
+        <p>모든 데이터는 외부 서버가 아닌 이용자 기기에만 저장되므로, 기기의 잠금 기능(화면 잠금, 생체 인증 등)으로 보호됩니다. 기기 분실·양도·수리 시에는 기기 설정에서 앱 데이터를 삭제해 주시기 바랍니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>10. 개인정보처리방침의 변경</h2>
+        <p>앱 기능이나 관련 법령의 변경에 따라 이 방침이 바뀔 수 있습니다. 변경할 때에는 이 페이지에 바뀐 내용을 게시하고, 페이지 상단의 시행일을 갱신합니다. 중요한 변경이 있는 경우 앱 또는 스토어 등록정보를 통해 안내드립니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>11. 문의처</h2>
+        <table>
+          <tbody>
+            <tr><th>운영자</th><td>위테크온 (WeTechOn)</td></tr>
+            <tr><th>앱 이름</th><td>냉장고쉐프 (Fridge Chef) · <code>com.weteckon.fridge</code></td></tr>
+            <tr><th>이메일</th><td><a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></td></tr>
+            <tr><th>시행일</th><td>2026년 12월 24일</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>버그 제보 및 개선·수정 의견 문의: <a href="mailto:korbell55@gmail.com" style="color:inherit;text-decoration:underline;">korbell55@gmail.com</a></strong>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <p class="contact-line">버그 제보 및 개선·수정 의견 문의: <a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></p>
+      <p>운영 · 위테크온 (WeTechOn) · 앱 《냉장고쉐프》 <code>com.weteckon.fridge</code></p>
+      <p>© 2026 WeTechOn. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>
