@@ -14,7 +14,9 @@
   const STORE_META = {
     coupang: { badge: '쿠팡 추천', cls: 'badge-coupang' },
     ali: { badge: '알리 K-Venue', cls: 'badge-ali' },
-    temu: { badge: '테무 로컬', cls: 'badge-temu' }
+    temu: { badge: '테무 로컬', cls: 'badge-temu' },
+    toss: { badge: '토스쇼핑', cls: 'badge-toss' },
+    gmarket: { badge: 'G마켓', cls: 'badge-gmarket' }
   };
   const DEFAULT_BADGE = { badge: '판매처', cls: 'badge-default' };
   /* SEO: 카테고리 페이지(?cat=)는 자기 주소를, 검색(?q=)은 홈을 canonical로 둡니다. */

@@ -4,8 +4,8 @@
     "operator": "위테크온 (WeTechOn)",
     "contact": "korbell55@gmail.com",
     "priceBasis": "2026-12 참고",
-    "updatedAt": "2026-12-23",
-    "note": "가격은 2026-12 기준 참고가이며 실제 가격·배송비는 각 쇼핑몰에서 확인하세요. 제휴 단축 링크는 data/links.json의 links[상품 id]에 넣으면 페이지 수정 없이 바로 바뀝니다."
+    "updatedAt": "2026-12-24",
+    "note": "가격은 2026-12 참고가이며 실제 가격·배송비는 각 쇼핑몰에서 확인하세요. 제휴 링크는 data/links.json의 links[상품 id]에 있으며 2026-12-24 기준 28종 모두 실제 발급 링크가 연결되어 있습니다."
   },
   "categories": [
     {
@@ -33,11 +33,11 @@
       "price": "6,000~9,000원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🥚",
       "keyword": "계란 30구",
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80%2030%EA%B5%AC"
+      "url": "https://toss.shopping/_m/vOjnOkpk"
     },
     {
       "id": "tofu",
@@ -46,11 +46,11 @@
       "price": "1,000~2,500원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🧊",
       "keyword": "두부",
-      "url": "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80"
+      "url": "https://toss.shopping/_m/FMzyjRXm"
     },
     {
       "id": "green-onion",
@@ -59,11 +59,11 @@
       "price": "2,500~4,500원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🌿",
       "keyword": "대파",
-      "url": "https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%8C"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EB%258C%2580%25ED%258C%258C"
     },
     {
       "id": "pork",
@@ -72,11 +72,11 @@
       "price": "12,000~22,000원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🥩",
       "keyword": "돼지고기 1kg",
-      "url": "https://www.coupang.com/np/search?q=%EB%8F%BC%EC%A7%80%EA%B3%A0%EA%B8%B0%201kg"
+      "url": "https://toss.shopping/_m/DZnbbuG6"
     },
     {
       "id": "milk",
@@ -85,11 +85,11 @@
       "price": "5,500~9,000원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🥛",
       "keyword": "우유 1L",
-      "url": "https://www.coupang.com/np/search?q=%EC%9A%B0%EC%9C%A0%201L"
+      "url": "https://toss.shopping/_m/trP9iipz"
     },
     {
       "id": "onion",
@@ -98,11 +98,11 @@
       "price": "4,500~7,500원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🧅",
       "keyword": "양파 3kg",
-      "url": "https://www.coupang.com/np/search?q=%EC%96%91%ED%8C%8C%203kg"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%2596%2591%25ED%258C%258C%25203kg"
     },
     {
       "id": "ssam",
@@ -111,11 +111,11 @@
       "price": "2,500~4,500원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🥬",
       "keyword": "쌈채소",
-      "url": "https://www.coupang.com/np/search?q=%EC%8C%88%EC%B1%84%EC%86%8C"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%258C%2588%25EC%25B1%2584%25EC%2586%258C"
     },
     {
       "id": "spinach",
@@ -124,11 +124,11 @@
       "price": "2,000~3,500원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🥗",
       "keyword": "시금치",
-      "url": "https://www.coupang.com/np/search?q=%EC%8B%9C%EA%B8%88%EC%B9%98"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%258B%259C%25EA%25B8%2588%25EC%25B9%2598"
     },
     {
       "id": "woosamgyeop",
@@ -137,11 +137,11 @@
       "price": "22,000~25,000원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🥓",
       "keyword": "우삼겹 2kg",
-      "url": "https://www.coupang.com/np/search?q=%EC%9A%B0%EC%82%BC%EA%B2%B9%202kg"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%259A%25B0%25EC%2582%25BC%25EA%25B2%25B9%25202kg"
     },
     {
       "id": "perilla",
@@ -150,11 +150,11 @@
       "price": "1,500~3,000원",
       "priceNote": "2026-12 참고",
       "category": "fresh",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🍃",
       "keyword": "깻잎",
-      "url": "https://www.coupang.com/np/search?q=%EA%B9%BB%EC%9E%8E"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EA%25B9%25BB%25EC%259E%258E"
     },
     {
       "id": "nuts100",
@@ -163,11 +163,11 @@
       "price": "23,200~29,000원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🥜",
       "keyword": "하루견과 100봉",
-      "url": "https://www.coupang.com/np/search?q=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20100%EB%B4%89"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25ED%2595%2598%25EB%25A3%25A8%25EA%25B2%25AC%25EA%25B3%25BC%2520100%25EB%25B4%2589"
     },
     {
       "id": "red-peanut",
@@ -215,11 +215,11 @@
       "price": "9,000~15,000원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🥫",
       "keyword": "참치캔",
-      "url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EC%B9%98%EC%BA%94"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EC%25B9%2598%25EC%25BA%2594"
     },
     {
       "id": "ramen",
@@ -228,11 +228,11 @@
       "price": "3,800~5,500원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🍜",
       "keyword": "라면 5입",
-      "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EB%A9%B4%205%EC%9E%85"
+      "url": "https://toss.shopping/_m/fiwPGPlp"
     },
     {
       "id": "doenjang",
@@ -241,11 +241,11 @@
       "price": "4,100~8,000원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🍲",
       "keyword": "된장 1kg",
-      "url": "https://www.coupang.com/np/search?q=%EB%90%9C%EC%9E%A5%201kg"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EB%2590%259C%25EC%259E%25A5%25201kg"
     },
     {
       "id": "chili-powder",
@@ -254,11 +254,11 @@
       "price": "5,800~12,000원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🌶️",
       "keyword": "고춧가루 500g",
-      "url": "https://www.coupang.com/np/search?q=%EA%B3%A0%EC%B6%A7%EA%B0%80%EB%A3%A8%20500g"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EA%25B3%25A0%25EC%25B6%25A7%25EA%25B0%2580%25EB%25A3%25A8%2520500g"
     },
     {
       "id": "sesame-oil",
@@ -267,11 +267,11 @@
       "price": "6,500~12,000원",
       "priceNote": "2026-12 참고",
       "category": "pantry",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🫗",
       "keyword": "참기름",
-      "url": "https://www.coupang.com/np/search?q=%EC%B0%B8%EA%B8%B0%EB%A6%84"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EA%25B8%25B0%25EB%25A6%2584"
     },
     {
       "id": "almond",
@@ -319,11 +319,11 @@
       "price": "4,000~8,000원",
       "priceNote": "2026-12 참고",
       "category": "kitchen",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "toss",
+      "badge": "토스쇼핑",
       "emoji": "🛍️",
       "keyword": "지퍼백 100매",
-      "url": "https://www.coupang.com/np/search?q=%EC%A7%80%ED%8D%BC%EB%B0%B1%20100%EB%A7%A4"
+      "url": "https://toss.shopping/_m/1Bdf51IA"
     },
     {
       "id": "kitchen-towel",
@@ -332,11 +332,11 @@
       "price": "4,000~9,000원",
       "priceNote": "2026-12 참고",
       "category": "kitchen",
-      "store": "coupang",
-      "badge": "쿠팡 추천",
+      "store": "gmarket",
+      "badge": "G마켓",
       "emoji": "🧻",
       "keyword": "키친타월",
-      "url": "https://www.coupang.com/np/search?q=%ED%82%A4%EC%B9%9C%ED%83%80%EC%9B%94"
+      "url": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25ED%2582%25A4%25EC%25B9%259C%25ED%2583%2580%25EC%259B%2594"
     },
     {
       "id": "ice-tray",

@@ -26,7 +26,7 @@ CHROME = "/workspace/work/pw-chrome/chrome-headless-shell-linux64/chrome-headles
 LOG_OUT = os.path.join(ROOT, "e2e_chefonkeep.log")
 RESULTS_OUT = os.path.join(ROOT, "e2e_chefonkeep_results.json")
 
-LEGAL_1 = "이 페이지는 쿠팡 파트너스·제휴 마케팅 활동의 일환으로, 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다."
+LEGAL_1 = "이 페이지는 제휴마케팅이 포함된 광고로, 쿠팡 파트너스·알리익스프레스 어필리에이트·테무·토스쇼핑 쉐어링크·G마켓(링크프라이스) 활동의 일환입니다. 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다."
 LEGAL_2 = "표시 가격은 참고용이며 실제 가격·배송비는 각 쇼핑몰에서 확인하세요."
 
 
@@ -149,13 +149,17 @@ def test_static_files():
     check("products.json: 카테고리 분포 10/10/8", (cats.count("fresh"), cats.count("pantry"), cats.count("kitchen")) == (10, 10, 8), cats)
     check("products.json: id 중복 없음", len({p["id"] for p in products["products"]}) == 28)
     stores = [p["store"] for p in products["products"]]
-    check("products.json: 판매처 3종(쿠팡·알리·테무)", set(stores) == {"coupang", "ali", "temu"}, set(stores))
+    check("products.json: 판매처 4종(알리·테무·토스쇼핑·G마켓)", set(stores) == {"ali", "temu", "toss", "gmarket"}, set(stores))
+    check("products.json: 판매처 분포 5/5/6/12", (stores.count("ali"), stores.count("temu"), stores.count("toss"), stores.count("gmarket")) == (5, 5, 6, 12), stores)
     badges = {p["badge"] for p in products["products"]}
-    check("products.json: 배지 3종", badges == {"쿠팡 추천", "알리 K-Venue", "테무 로컬"}, badges)
+    check("products.json: 배지 4종", badges == {"알리 K-Venue", "테무 로컬", "토스쇼핑", "G마켓"}, badges)
     bad = [p["id"] for p in products["products"] if not (p.get("name") and p.get("desc") and p.get("price") and p.get("priceNote") == "2026-12 참고" and p.get("url", "").startswith("https://"))]
     check("products.json: 모든 상품 필수 필드·참고가·https URL", not bad, bad)
     check("links.json: 검색 템플릿 3종", set(links["searchTemplates"]) == {"coupang", "ali", "temu"}, links["searchTemplates"].keys())
-    check("links.json: links 초기값 비어 있음", links["links"] == {}, links["links"])
+    pids = {p["id"] for p in products["products"]}
+    check("links.json: 28종 모두 실제 제휴 링크(https)", set(links["links"]) == pids and all(str(v).startswith("https://") for v in links["links"].values()), sorted(pids - set(links["links"])))
+    check("links.json: details 28종 기록", set(links.get("details", {})) == pids, sorted(pids - set(links.get("details", {}))))
+    check("links.json: 제휴 플랫폼 4곳 연결 기록", {c.get("key") for c in links.get("meta", {}).get("affiliate", {}).get("connected", [])} == {"aliexpress", "temu", "toss-sharelink", "linkprice-gmarket"}, links.get("meta", {}).get("affiliate", {}).get("connected"))
 
     check("index.html: 푸터 법적 문구 1", LEGAL_1 in html)
     check("index.html: 푸터 법적 문구 2", LEGAL_2 in html)
@@ -290,9 +294,11 @@ def test_desktop(browser):
     check("카드 카테고리 분포", (cats.count("fresh"), cats.count("pantry"), cats.count("kitchen")) == (10, 10, 8), cats)
 
     badges = page.locator("#products .card .badge").all_inner_texts()
-    check("배지: 쿠팡 추천 18", badges.count("쿠팡 추천") == 18, badges.count("쿠팡 추천"))
+    check("배지: 토스쇼핑 6", badges.count("토스쇼핑") == 6, badges.count("토스쇼핑"))
+    check("배지: G마켓 12", badges.count("G마켓") == 12, badges.count("G마켓"))
     check("배지: 알리 K-Venue 5", badges.count("알리 K-Venue") == 5, badges.count("알리 K-Venue"))
     check("배지: 테무 로컬 5", badges.count("테무 로컬") == 5, badges.count("테무 로컬"))
+    check("배지: 쿠팡 추천 0(미연결)", badges.count("쿠팡 추천") == 0, badges.count("쿠팡 추천"))
 
     first = page.locator("#products .card").first
     check("첫 카드: 계란", first.locator(".card-name").inner_text() == "계란")
@@ -300,10 +306,10 @@ def test_desktop(browser):
     check("첫 카드: 참고가 라벨", first.locator(".price-label").inner_text() == "참고가")
     check("첫 카드: 가격대", first.locator(".price-value").inner_text() == "6,000~9,000원", first.locator(".price-value").inner_text())
     check("첫 카드: 2026-12 참고", first.locator(".price-note").inner_text() == "2026-12 참고")
-    check("첫 카드: 배지 쿠팡 추천", first.locator(".badge").inner_text() == "쿠팡 추천")
+    check("첫 카드: 배지 토스쇼핑", first.locator(".badge").inner_text() == "토스쇼핑")
     link = first.locator("a.card-link")
     check("첫 카드: 보러 가기 ↗", norm(link.inner_text()) == "보러 가기 ↗", link.inner_text())
-    check("첫 카드: 쿠팡 검색 URL", link.get_attribute("href") == "https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80%2030%EA%B5%AC", link.get_attribute("href"))
+    check("첫 카드: 토스쇼핑 제휴 링크", link.get_attribute("href") == "https://toss.shopping/_m/vOjnOkpk", link.get_attribute("href"))
     check("첫 카드: 새 창 + noopener/sponsored", link.get_attribute("target") == "_blank" and "noopener" in (link.get_attribute("rel") or "") and "sponsored" in (link.get_attribute("rel") or ""), link.get_attribute("rel"))
     check("첫 카드: aria-label", link.get_attribute("aria-label") == "계란 보러 가기 (새 창)", link.get_attribute("aria-label"))
 
@@ -312,8 +318,11 @@ def test_desktop(browser):
     check("모든 링크 문구 '보러 가기 ↗'", all(l["text"] == "보러 가기 ↗" for l in all_links), [l["text"] for l in all_links if l["text"] != "보러 가기 ↗"][:3])
     check("모든 링크 새 창+sponsored", all(l["target"] == "_blank" and "sponsored" in l["rel"] and "noopener" in l["rel"] for l in all_links))
     hosts = {urllib.parse.urlparse(l["href"]).netloc for l in all_links}
-    check("링크 판매처 호스트 3종", hosts == {"www.coupang.com", "ko.aliexpress.com", "www.temu.com"}, hosts)
+    check("링크 판매처 호스트 4종", hosts == {"s.click.aliexpress.com", "temu.to", "toss.shopping", "bestmore.net"}, hosts)
     check("카드 id 28개 고유", len({l["id"] for l in all_links}) == 28)
+    real_links = json.load(open(os.path.join(ROOT, "data", "links.json"), encoding="utf-8"))
+    check("28종 링크가 links.json 값과 일치", all(l["href"] == real_links["links"].get(l["id"]) for l in all_links))
+    check("전 카드 data-link-source=override", page.locator("#products .card").evaluate_all("els => els.every(e => e.dataset.linkSource === 'override')"))
 
     # footer
     footer_text = norm(page.inner_text(".site-footer"))
@@ -380,7 +389,7 @@ def test_desktop(browser):
     check("실시간 검색 '두부': URL ?q=두부", url_search(page) == "?q=두부", url_search(page))
     check("검색 중: canonical은 홈으로 유지", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL, page.evaluate("document.querySelector('link[rel=canonical]').href"))
     check("검색어 지우기 버튼 표시", page.locator("#searchClear").is_visible())
-    check("두부 링크: 쿠팡 검색 URL", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80")
+    check("두부 링크: 토스쇼핑 제휴 링크", page.locator("#products a.card-link").first.get_attribute("href") == "https://toss.shopping/_m/FMzyjRXm", page.locator("#products a.card-link").first.get_attribute("href"))
 
     page.fill("#searchInput", "계란")
     wait_summary(page, "‘계란’ 검색 결과 1개")
@@ -517,7 +526,7 @@ def test_links_priority(browser):
     check("links[id] 덮어쓰기: data-link-source=override", page.locator("#products .card").first.get_attribute("data-link-source") == "override")
     page.goto(BASE + "/?q=" + urllib.parse.quote("계란"), wait_until="load")
     wait_cards_loaded(page)
-    check("덮어쓰기 없는 상품은 기본 검색 URL", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80%2030%EA%B5%AC")
+    check("덮어쓰기 없는 상품은 products.json url 사용", page.locator("#products a.card-link").first.get_attribute("href") == "https://toss.shopping/_m/vOjnOkpk", page.locator("#products a.card-link").first.get_attribute("href"))
     check("links 덮어쓰기: 콘솔 에러 0", len(errors) == 0, errors[:3])
     check("links 덮어쓰기: 외부 요청 0", len(external) == 0, external[:3])
     ctx.close()
@@ -525,11 +534,11 @@ def test_links_priority(browser):
     # (b) 판매처 공통 템플릿 변경 (lptag 일괄 적용)
     stub2 = json.loads(json.dumps(real_links))
     stub2["links"] = {}
-    stub2["searchTemplates"]["coupang"] = "https://www.coupang.com/np/search?q={q}&lptag=AFTEST"
+    stub2["searchTemplates"]["temu"] = "https://www.temu.com/kr/search_result.html?search_key={q}&aff=TEST"
     ctx, page, errors, external = new_page(browser, viewport=(1280, 800), links_stub=stub2)
-    page.goto(BASE + "/?q=" + urllib.parse.quote("두부"), wait_until="load")
+    page.goto(BASE + "/?q=" + urllib.parse.quote("빨강땅콩"), wait_until="load")
     wait_cards_loaded(page)
-    check("템플릿 변경: 쿠팡 링크에 lptag 적용", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80&lptag=AFTEST", page.locator("#products a.card-link").first.get_attribute("href"))
+    check("템플릿 변경: 테무 링크에 파라미터 적용", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.temu.com/kr/search_result.html?search_key=%EB%B9%A8%EA%B0%95%EB%95%85%EC%BD%A9%201kg&aff=TEST", page.locator("#products a.card-link").first.get_attribute("href"))
     check("템플릿 변경: data-link-source=template", page.locator("#products .card").first.get_attribute("data-link-source") == "template")
     page.goto(BASE + "/?q=" + urllib.parse.quote("올리브유"), wait_until="load")
     wait_cards_loaded(page)
@@ -541,7 +550,7 @@ def test_links_priority(browser):
     ctx, page, errors, external = new_page(browser, viewport=(1280, 800), links_status=404)
     page.goto(BASE + "/?q=" + urllib.parse.quote("두부"), wait_until="load")
     wait_cards_loaded(page)
-    check("links.json 없음: products.json url 폴백", page.locator("#products a.card-link").first.get_attribute("href") == "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80", page.locator("#products a.card-link").first.get_attribute("href"))
+    check("links.json 없음: products.json url 폴백", page.locator("#products a.card-link").first.get_attribute("href") == "https://toss.shopping/_m/FMzyjRXm", page.locator("#products a.card-link").first.get_attribute("href"))
     check("links.json 없음: data-link-source=product", page.locator("#products .card").first.get_attribute("data-link-source") == "product")
     check("links.json 없음: 카드 1개 정상 렌더", card_names(page) == ["두부"])
     ctx.close()

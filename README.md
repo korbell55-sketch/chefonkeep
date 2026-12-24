@@ -29,7 +29,7 @@ chefonkeep/
 - **카테고리 탭 4개**: `전체` / `🥬 신선·냉장`(10) / `🥜 가공·견과·간식`(10) / `🍽️ 주방·밀폐용기`(8)
 - **실시간 검색**: 재료·상품명·설명·판매처를 입력하는 즉시 필터. 탭 개수도 검색 결과에 맞춰 갱신.
 - **URL 쿼리 파라미터**: `?q=두부` (검색어), `?cat=fresh|pantry|kitchen` (카테고리). 《냉장고쉐프》 앱에서 `chefonkeep/?q=재료명`으로 바로 연결할 수 있습니다. 검색·탭을 바꾸면 주소도 `history.replaceState`로 함께 바뀝니다.
-- **상품 카드**: 상품명 · 간단 설명 · `참고가`(2026-12 참고) · 판매처 배지(`쿠팡 추천` / `알리 K-Venue` / `테무 로컬`) · `[보러 가기 ↗]`(새 창, `rel="noopener sponsored nofollow"`).
+- **상품 카드**: 상품명 · 간단 설명 · `참고가`(2026-12 참고) · 판매처 배지(`알리 K-Venue` / `테무 로컬` / `토스쇼핑` / `G마켓`) · `[보러 가기 ↗]`(새 창, `rel="noopener sponsored nofollow"`).
 - **반응형**: 모바일 1열 · 태블릿 2~3열 · PC 4열. 가로 스크롤 없음.
 - **접근성**: 건너뛰기 링크, `aria-pressed` 탭, `aria-live` 결과 요약, 키보드 포커스 링, `prefers-reduced-motion`.
 - **보안**: 외부 CDN 없음(시스템 폰트), 엄격한 CSP 메타, 데이터는 전부 `textContent`로만 렌더(HTML 주입 차단), 링크는 `http(s)`만 허용.
@@ -44,16 +44,16 @@ chefonkeep/
   "price": "1,000~2,500원",
   "priceNote": "2026-12 참고",
   "category": "fresh",
-  "store": "coupang",
-  "badge": "쿠팡 추천",
+  "store": "toss",
+  "badge": "토스쇼핑",
   "emoji": "🧊",
   "keyword": "두부",
-  "url": "https://www.coupang.com/np/search?q=%EB%91%90%EB%B6%80"
+  "url": "https://toss.shopping/_m/FMzyjRXm"
 }
 ```
 
 - `category`: `fresh` | `pantry` | `kitchen`
-- `store`: `coupang` | `ali` | `temu`
+- `store`: `ali` | `temu` | `toss` | `gmarket` (예비용으로 `coupang` 정의도 남아 있음)
 - 파일을 고쳐 저장소에 커밋(또는 GitHub 웹에서 편집)만 하면 앱 재빌드 없이 다음 방문부터 반영됩니다. (`fetch(..., {cache:'no-store'})`)
 
 ## 제휴 링크 실시간 교체 — `data/links.json`
@@ -64,6 +64,18 @@ chefonkeep/
 2. `searchTemplates[판매처]` — 판매처 공통 검색 URL 템플릿의 `{q}` 자리에 키워드 삽입
 3. `products.json`의 `url` — 기본 검색 URL
 4. 없으면 `#`
+
+### 제휴 링크 연결 현황 (2026-12-24 기준 · 28종 전부 실제 발급 링크 연결)
+
+| 플랫폼 | 대상 상품 | 링크 형태 | 비고 |
+|---|---|---|---|
+| 알리익스프레스 어필리에이트(포털스) | 알리 상품 5종 (올리브유·파스타면·아몬드·실리콘 밀폐용기·계량컵) | `s.click.aliexpress.com/e/…` | 트래킹 ID `chefonkeep` · 검색 URL을 Link Generator로 변환 |
+| 테무 제휴 | 테무 상품 5종 (빨강땅콩·냉장고 정리함·실리콘 냉동 트레이·밀폐 양념통·주방 수납 바구니) | `temu.to/k/…` | 제휴 대시보드 인기 상품의 상품별 공유 링크(웹에서만 사용, 앱 내 삽입 금지) · 제휴 트래픽 인증은 미완료 |
+| 토스쇼핑 쉐어링크 | 계란·두부·우유·돼지고기·라면·지퍼백 6종 | `toss.shopping/_m/…` | 크리에이터 `쉐프온킵` · 상품별 링크, 기본 5% |
+| 링크프라이스 G마켓 딥링크 | 대파·양파·쌈채소·시금치·우삼겹·깻잎·하루견과 100봉·통조림 참치·된장·고춧가루·참기름·키친타월 12종 | `bestmore.net/click.php?m=gmarket&a=A100712946…` | G마켓 자동 승인(승인완료) · 검색 결과 URL 딥링크, 커미션 최대 0.6% |
+
+- 연결 현황·상품별 판매처·보류 중인 플랫폼은 `data/links.json`의 `meta.affiliate`·`details`에 함께 기록되어 있습니다.
+- **미연결/보류**: 쿠팡 파트너스(로그인 일시 차단으로 미가입 → 풀리면 링크 교체 예정), G마켓 큐레이터(대시보드 접속 불가). 링크프라이스에서 옥션·롯데온도 자동 승인으로 승인완료 처리되었으나 현재 링크는 사용하지 않습니다.
 
 ```json
 {
