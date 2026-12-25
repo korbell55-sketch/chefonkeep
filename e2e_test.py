@@ -26,7 +26,7 @@ CHROME = "/workspace/work/pw-chrome/chrome-headless-shell-linux64/chrome-headles
 LOG_OUT = os.path.join(ROOT, "e2e_chefonkeep.log")
 RESULTS_OUT = os.path.join(ROOT, "e2e_chefonkeep_results.json")
 
-LEGAL_1 = "이 페이지는 제휴마케팅이 포함된 광고로, 쿠팡 파트너스·알리익스프레스 어필리에이트·테무·토스쇼핑 쉐어링크·G마켓(링크프라이스) 활동의 일환입니다. 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다."
+LEGAL_1 = "이 페이지는 제휴마케팅이 포함된 광고로, 알리익스프레스 어필리에이트·테무·토스쇼핑 쉐어링크·G마켓(링크프라이스) 활동의 일환입니다. 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다."
 LEGAL_2 = "표시 가격은 참고용이며 실제 가격·배송비는 각 쇼핑몰에서 확인하세요."
 
 
@@ -163,6 +163,9 @@ def test_static_files():
 
     check("index.html: 푸터 법적 문구 1", LEGAL_1 in html)
     check("index.html: 푸터 법적 문구 2", LEGAL_2 in html)
+    footer_html = html[html.index('<footer class="site-footer">'):html.index("</footer>")]
+    check("index.html: 푸터에 미가입 쿠팡 파트너스 언급 없음", "쿠팡" not in footer_html and "coupang" not in footer_html.lower(), footer_html[:200])
+    check("index.html: 푸터 개인정보처리방침 링크", 'href="./privacy-fridge-chef.html"' in footer_html and "개인정보처리방침" in footer_html)
     check("index.html: 운영자 위테크온 (WeTechOn)", "위테크온 (WeTechOn)" in html)
     check("index.html: 문의 메일 링크", 'href="mailto:korbell55@gmail.com"' in html and "korbell55@gmail.com" in html)
     check("index.html: 뷰포트 메타", 'name="viewport"' in html)
@@ -170,8 +173,8 @@ def test_static_files():
     check("index.html: CSP 메타", "Content-Security-Policy" in html)
     executable_inline = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*type=\"application/ld\+json\")[^>]*>", html)
     check("index.html: 실행형 인라인 스크립트 없음 (JSON-LD 제외)", not executable_inline and "<script>" not in html, executable_inline)
-    ext_cdn = re.findall(r'(?:src|href)="https?://[^"]+', re.sub(r'<link rel="canonical"[^>]*>', '', html))
-    check("index.html: 외부 CDN 없음 (canonical 제외)", not ext_cdn, ext_cdn)
+    ext_cdn = re.findall(r'(?:src|href)="https?://[^"]+', re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', html))
+    check("index.html: 외부 CDN 없음 (canonical·alternate 제외)", not ext_cdn, ext_cdn)
     check("style.css: 외부 URL 없음", "url(http" not in css and "@import" not in css)
     check("app.js: innerHTML 미사용", "innerHTML" not in js and "insertAdjacentHTML" not in js)
     check("app.js: ?q 쿼리 파라미터 지원", "URLSearchParams(location.search)" in js and "params.get('q')" in js)
@@ -251,16 +254,18 @@ def test_seo():
     sm_root = ET.parse(os.path.join(ROOT, "sitemap.xml")).getroot()
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [u.find("s:loc", ns).text for u in sm_root.findall("s:url", ns)]
-    check("sitemap.xml: urlset·loc 4개", sm_root.tag.endswith("urlset") and len(locs) == 4, locs)
-    check("sitemap.xml: 홈 + ?cat=fresh/pantry/kitchen", locs == [SITE_URL, SITE_URL + "?cat=fresh", SITE_URL + "?cat=pantry", SITE_URL + "?cat=kitchen"], locs)
-    check("sitemap.xml: lastmod 4개", len(sm_root.findall(".//s:lastmod", ns)) == 4)
+    expected_locs = [SITE_URL, SITE_URL + "jp/", SITE_URL + "?cat=fresh", SITE_URL + "?cat=pantry", SITE_URL + "?cat=kitchen",
+                     SITE_URL + "privacy-fridge-chef.html", SITE_URL + "jp/privacy-fridge-chef.html"]
+    check("sitemap.xml: urlset·loc 7개", sm_root.tag.endswith("urlset") and len(locs) == 7, locs)
+    check("sitemap.xml: 홈 + /jp/ + ?cat=3종 + 개인정보처리방침 2종", locs == expected_locs, locs)
+    check("sitemap.xml: lastmod 7개", len(sm_root.findall(".//s:lastmod", ns)) == 7)
 
     vf = os.path.join(ROOT, "google6cd08f61aba7bcab.html")
     vf_text = open(vf, encoding="utf-8").read().strip() if os.path.exists(vf) else ""
     check("Google 인증 파일: 내용 일치", vf_text == "google-site-verification: google6cd08f61aba7bcab.html", vf_text)
 
     import urllib.request
-    for rel, snippet in [("robots.txt", "Sitemap: "), ("sitemap.xml", "<urlset"), ("google6cd08f61aba7bcab.html", "google-site-verification"), ("assets/og-image.png", None)]:
+    for rel, snippet in [("robots.txt", "Sitemap: "), ("sitemap.xml", "<urlset"), ("google6cd08f61aba7bcab.html", "google-site-verification"), ("assets/og-image.png", None), ("privacy-fridge-chef.html", "korbell55@gmail.com"), ("jp/privacy-fridge-chef.html", "korbell55@gmail.com")]:
         try:
             with urllib.request.urlopen(BASE + "/" + rel, timeout=10) as r:
                 body = r.read()
@@ -282,7 +287,8 @@ def test_desktop(browser):
     check("페이지 제목", "쉐프온킵 (ChefOnKeep)" in page.title(), page.title())
     check("브랜드명", norm(page.inner_text(".brand-name")) == "쉐프온킵")
     check("브랜드 부제", "ChefOnKeep" in norm(page.inner_text(".brand-sub")))
-    check("헤더 칩", "냉장고쉐프 추천 목록" in norm(page.inner_text(".header-chip")))
+    check("헤더 칩", "냉장고쉐프 추천 목록" in norm(page.locator("span.header-chip").inner_text()))
+    check("헤더 日本語版 링크", page.locator('header a.header-chip[href="./jp/"]').count() == 1)
     check("히어로 타이틀", norm(page.inner_text("#heroTitle")) == "냉장고에 필요한 것만, 한 번에", page.inner_text("#heroTitle"))
     check("히어로 설명 2026-12 참고", "2026-12 참고" in norm(page.inner_text(".hero-desc")))
     check("검색창 placeholder", "예: 두부" in page.get_attribute("#searchInput", "placeholder"))
@@ -330,7 +336,11 @@ def test_desktop(browser):
     check("푸터: 문의 메일", "korbell55@gmail.com" in footer_text)
     check("푸터: 법적 문구 1", LEGAL_1 in footer_text)
     check("푸터: 법적 문구 2", LEGAL_2 in footer_text)
+    check("푸터: 쿠팡 파트너스 문구 없음", "쿠팡" not in footer_text, footer_text)
     check("푸터: 저작권", "© 2026 WeTechOn" in footer_text)
+    priv_link = page.locator('.site-footer a[href="./privacy-fridge-chef.html"]')
+    check("푸터: 개인정보처리방침 링크 보임", priv_link.count() == 1 and priv_link.is_visible() and norm(priv_link.inner_text()) == "개인정보처리방침", priv_link.count())
+    check("푸터: 개인정보처리방침 링크 href", priv_link.get_attribute("href") == "./privacy-fridge-chef.html")
 
     # structure / layout
     check("실행형 인라인 스크립트 0 (JSON-LD 2개 제외)", page.locator('script:not([src]):not([type="application/ld+json"])').count() == 0)
@@ -609,7 +619,7 @@ def test_responsive(browser):
     check("모바일: 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
     check("모바일: 1열 그리드", page.evaluate("getComputedStyle(document.getElementById('products')).gridTemplateColumns.split(' ').length") == 1)
     check("모바일: 카드 28개", card_count(page) == 28)
-    check("모바일: 헤더 칩 숨김", page.locator(".header-chip").is_hidden())
+    check("모바일: 헤더 칩 숨김", page.locator("span.header-chip").is_hidden())
     check("모바일: 검색창 보임", page.locator("#searchInput").is_visible())
     check("모바일: 탭 가로 스크롤 영역", page.evaluate("document.getElementById('categoryTabs').scrollWidth >= document.getElementById('categoryTabs').clientWidth"))
     btn_box = page.locator("#products a.card-link").first.bounding_box()
@@ -642,6 +652,49 @@ def test_responsive(browser):
     ctx.close()
 
 
+def test_privacy(browser):
+    print("\n== 6. 개인정보처리방침 (한·일) ==")
+    # 한국어: 홈 푸터 링크 클릭으로 진입
+    ctx, page, errors, external = new_page(browser, viewport=(1280, 900))
+    page.goto(BASE + "/", wait_until="load")
+    wait_cards_loaded(page)
+    page.locator('.site-footer a[href="./privacy-fridge-chef.html"]').click()
+    page.wait_for_load_state("load")
+    check("ko 푸터 클릭 → /privacy-fridge-chef.html 이동", page.url.endswith("/privacy-fridge-chef.html"), page.url)
+    check("ko 방침: lang=ko·제목", page.get_attribute("html", "lang") == "ko" and "개인정보처리방침" in page.title(), page.title())
+    check("ko 방침: h1", "냉장고쉐프" in norm(page.inner_text("h1")) and "개인정보처리방침" in norm(page.inner_text("h1")), page.inner_text("h1"))
+    check("ko 방침: 문의 메일", page.locator('a[href="mailto:korbell55@gmail.com"]').count() >= 1 and "korbell55@gmail.com" in page.inner_text("main"))
+    check("ko 방침: 홈으로 링크", page.locator('header a.back-link[href="./index.html"]').count() == 1)
+    check("ko 방침: canonical", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL + "privacy-fridge-chef.html")
+    check("ko 방침: 日本語版 hreflang", page.evaluate("document.querySelector('link[hreflang=ja]').href") == SITE_URL + "jp/privacy-fridge-chef.html" and page.locator('footer a[href="./jp/privacy-fridge-chef.html"]').count() == 1)
+    check("ko 방침: 콘솔 에러 0", len(errors) == 0, errors[:3])
+    check("ko 방침: 외부 요청 0", len(external) == 0, external[:3])
+    check("ko 방침: 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+    page.screenshot(path=os.path.join(SHOTS, "chefonkeep-privacy.png"), full_page=True)
+    ctx.close()
+
+    # 일본어: /jp/ 푸터 링크 클릭으로 진입
+    ctx, page, errors, external = new_page(browser, viewport=(1280, 900))
+    page.goto(BASE + "/jp/index.html", wait_until="load")
+    wait_cards_loaded(page)
+    jp_link = page.locator('.site-footer a[href="./privacy-fridge-chef.html"]')
+    check("jp 푸터: プライバシーポリシー 링크 보임", jp_link.count() == 1 and jp_link.is_visible() and norm(jp_link.inner_text()) == "プライバシーポリシー", jp_link.count())
+    jp_link.click()
+    page.wait_for_load_state("load")
+    check("jp 푸터 클릭 → /jp/privacy-fridge-chef.html 200 이동", page.url.endswith("/jp/privacy-fridge-chef.html") and page.title() != "", page.url)
+    check("jp 방침: lang=ja·제목", page.get_attribute("html", "lang") == "ja" and "プライバシーポリシー" in page.title(), page.title())
+    check("jp 방침: h1", "冷蔵庫シェフ" in norm(page.inner_text("h1")) and "プライバシーポリシー" in norm(page.inner_text("h1")), page.inner_text("h1"))
+    check("jp 방침: 문의 메일 korbell55@gmail.com", page.locator('a[href="mailto:korbell55@gmail.com"]').count() >= 1 and "korbell55@gmail.com" in page.inner_text("main"))
+    check("jp 방침: ホームへのリンク", page.locator('header a.back-link[href="./index.html"]').count() == 1)
+    check("jp 방침: canonical", page.evaluate("document.querySelector('link[rel=canonical]').href") == SITE_URL + "jp/privacy-fridge-chef.html")
+    check("jp 방침: 한국어版 hreflang", page.evaluate("document.querySelector('link[hreflang=ko]').href") == SITE_URL + "privacy-fridge-chef.html" and page.locator('footer a[href="../privacy-fridge-chef.html"]').count() == 1)
+    check("jp 방침: 콘솔 에러 0", len(errors) == 0, errors[:3])
+    check("jp 방침: 외부 요청 0", len(external) == 0, external[:3])
+    check("jp 방침: 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
+    page.screenshot(path=os.path.join(SHOTS, "chefonkeep-jp-privacy.png"), full_page=True)
+    ctx.close()
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     os.makedirs(BROWSER_DIR, exist_ok=True)
@@ -652,6 +705,7 @@ def main():
         test_desktop(browser)
         test_links_priority(browser)
         test_responsive(browser)
+        test_privacy(browser)
         browser.close()
     srv.shutdown()
 

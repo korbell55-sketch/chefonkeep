@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'" />
+  <title>冷蔵庫シェフ プライバシーポリシー | ウィテックオン (WeTechOn)</title>
+  <meta name="description" content="「冷蔵庫シェフ」(com.weteckon.fridge) のプライバシーポリシー。会員登録・ログインなしで、すべてのデータを端末内にのみ保存し、個人情報を外部サーバーへ収集・送信・共有しません。バグ報告・改善・修正のご意見のお問い合わせ: korbell55@gmail.com" />
+  <meta name="author" content="ウィテックオン (WeTechOn)" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="canonical" href="https://korbell55-sketch.github.io/chefonkeep/jp/privacy-fridge-chef.html" />
+  <link rel="alternate" hreflang="ja" href="https://korbell55-sketch.github.io/chefonkeep/jp/privacy-fridge-chef.html" />
+  <link rel="alternate" hreflang="ko" href="https://korbell55-sketch.github.io/chefonkeep/privacy-fridge-chef.html" />
+  <link rel="alternate" hreflang="x-default" href="https://korbell55-sketch.github.io/chefonkeep/privacy-fridge-chef.html" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <style>
+    :root {
+      --cream: #FAF9F6;
+      --paper: #FFFFFF;
+      --ink: #334155;
+      --muted: #64748B;
+      --faint: #94A3B8;
+      --line: #F1EDE6;
+      --card-border: #EFEAE1;
+      --mint-bg: #E7F6EE; --mint-soft: #DDF3E9; --mint-border: #CDEBDD; --mint-deep: #2F8A67;
+      --peach-bg: #FFEDE3; --peach-border: #FFD8C4; --peach-deep: #C96A45;
+      --sky-bg: #E6F3FC; --sky-border: #CFE7F8; --sky-deep: #3A82B5;
+      --lav-bg: #F1ECFB; --lav-border: #DFD3F5; --lav-deep: #7863B8;
+      --butter-bg: #FFF5DA; --butter-border: #FBE7B2; --butter-deep: #94700F;
+      --shadow-card: 0 14px 30px -26px rgba(70, 80, 100, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(180deg, #FBF8F2 0%, #FAF9F6 42%, #F4F8F6 100%);
+      background-attachment: fixed;
+      color: var(--ink);
+      line-height: 1.8;
+      -webkit-text-size-adjust: 100%;
+      overflow-wrap: anywhere;
+    }
+    a { color: var(--mint-deep); font-weight: 600; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 20px 16px 48px; }
+    header.site {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 6px 2px 14px; border-bottom: 1px solid var(--line); margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--mint-bg); border: 1px solid var(--mint-border); font-size: 20px;
+    }
+    .brand-name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .back-link { font-size: 0.86rem; text-decoration: none; padding: 8px 14px; border-radius: 999px; background: var(--paper); border: 1px solid var(--card-border); }
+    h1 { font-size: 1.65rem; line-height: 1.35; margin: 6px 0 6px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 18px; }
+    .contact-card {
+      background: var(--butter-bg); border: 1.5px solid var(--butter-border); border-radius: 18px;
+      padding: 16px 18px; margin: 0 0 22px; box-shadow: var(--shadow-card);
+    }
+    .contact-card .label { font-size: 0.84rem; font-weight: 800; color: var(--butter-deep); letter-spacing: 0.01em; margin: 0 0 4px; }
+    .contact-card .mail { font-size: 1.05rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .contact-card .mail a { color: var(--butter-deep); text-decoration: underline; text-underline-offset: 3px; }
+    .contact-card .note { font-size: 0.84rem; color: var(--muted); margin: 6px 0 0; }
+    .summary {
+      background: var(--mint-bg); border: 1px solid var(--mint-border); border-radius: 18px;
+      padding: 16px 18px; margin: 0 0 22px;
+    }
+    .summary h2 { margin: 0 0 8px; font-size: 1.02rem; color: var(--mint-deep); }
+    .summary ul { margin: 0; padding-left: 20px; }
+    .summary li { margin: 4px 0; }
+    section.card {
+      background: var(--paper); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 18px 20px; margin: 0 0 14px; box-shadow: var(--shadow-card);
+    }
+    section.card h2 { font-size: 1.08rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+    section.card h3 { font-size: 0.96rem; margin: 14px 0 4px; color: var(--ink); }
+    section.card p { margin: 6px 0; }
+    section.card ul { margin: 6px 0; padding-left: 20px; }
+    section.card li { margin: 3px 0; }
+    .tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--sky-bg); color: var(--sky-deep); border: 1px solid var(--sky-border); margin-right: 6px;
+      vertical-align: middle;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 8px 0 4px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #FBF8F2; font-weight: 700; white-space: nowrap; }
+    .callout {
+      background: var(--peach-bg); border: 1px solid var(--peach-border); border-radius: 14px;
+      padding: 12px 14px; margin: 10px 0 2px; font-size: 0.93rem; color: #7A3F25;
+    }
+    .callout strong { color: var(--peach-deep); }
+    footer.site {
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+      color: var(--muted); font-size: 0.86rem;
+    }
+    footer.site p { margin: 4px 0; }
+    footer.site .contact-line { font-size: 1rem; font-weight: 800; color: var(--ink); }
+    footer.site a { color: var(--mint-deep); }
+    @media (max-width: 520px) {
+      h1 { font-size: 1.35rem; }
+      section.card { padding: 15px 15px; }
+      th { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">🧊</span>
+        <span>
+          <span class="brand-name">冷蔵庫シェフ <span style="color:var(--muted);font-weight:600;">Fridge Chef</span></span><br />
+          <span class="brand-sub">運営 · ウィテックオン (WeTechOn)</span>
+        </span>
+      </a>
+      <a class="back-link" href="./index.html">シェフオンキープ ホームへ →</a>
+    </header>
+
+    <main>
+      <h1>「冷蔵庫シェフ」プライバシーポリシー</h1>
+      <p class="meta">アプリ名: 冷蔵庫シェフ（Fridge Chef） · パッケージ: com.weteckon.fridge · 運営: ウィテックオン (WeTechOn) · 施行日: 2026年12月24日</p>
+
+      <div class="contact-card" role="note" aria-label="バグ報告・改善・修正のご意見・プライバシーに関するお問い合わせ">
+        <p class="label">バグ報告・改善・修正のご意見・プライバシーに関するお問い合わせ</p>
+        <p class="mail">バグ報告および改善・修正のご意見のお問い合わせ: <a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></p>
+        <p class="note">アプリのご利用中に気になった点、バグ、修正してほしい部分、プライバシーに関するご要望は、すべてこのメールアドレスまでお送りください。確認のうえ、返信いたします。</p>
+      </div>
+
+      <div class="summary">
+        <h2>ひと目でわかる概要</h2>
+        <ul>
+          <li><strong>会員登録・ログインなし</strong> — アカウントを作成せず、氏名・電話番号・メールアドレスなどの入力を求めません。</li>
+          <li><strong>サーバーなし</strong> — 「冷蔵庫シェフ」は、利用者が入力した内容を外部サーバーへ収集・送信・共有しません。</li>
+          <li><strong>端末内に保存</strong> — 冷蔵庫の食材、賞味期限（D-day）、献立、買い物リストなどは、利用者の端末の中にのみ保存されます。</li>
+          <li><strong>カメラ権限</strong> — バーコード・QRコードのスキャン時のみ使用し、撮影した映像は端末内でのみ処理され、送信・保存されません。</li>
+          <li><strong>広告・決済なし</strong> — アプリ内広告（AdMob など）やアプリ内課金はなく、広告IDを使用しません。</li>
+        </ul>
+      </div>
+
+      <section class="card">
+        <h2>1. 収集する個人情報の項目および収集方法</h2>
+        <p>「冷蔵庫シェフ」（パッケージ名 <code>com.weteckon.fridge</code>、以下「本アプリ」）は、利用者の個人情報を<strong>収集しません</strong>。</p>
+        <ul>
+          <li>会員登録、ログイン、本人確認の手続きはありません。</li>
+          <li>氏名、電話番号、メールアドレス、住所、位置情報、連絡先、写真など、個人を特定できる情報を求めたり収集したりしません。</li>
+          <li>利用分析（統計）ツール、広告SDK、追跡ツールを含まず、広告IDの収集・利用も行いません。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>2. 端末内に保存される情報</h2>
+        <p>本アプリは、機能を提供するため、利用者が直接入力した情報やスキャンした情報を、<strong>利用者の端末内（アプリの保存領域、localStorage）</strong>にのみ保存します。これらの情報は外部サーバーへ送信されず、運営者を含め誰も閲覧できません。</p>
+        <table>
+          <thead>
+            <tr><th>保存される情報</th><th>利用目的</th><th>保存場所・保持期間</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>冷蔵庫の食材名、数量、賞味期限（D-day）、購入予定・入荷の記録</td>
+              <td>冷蔵庫の在庫と賞味期限の管理、期限が近い食材のお知らせ表示</td>
+              <td>端末内にのみ保存 · 利用者が削除するか、アプリを削除するまで</td>
+            </tr>
+            <tr>
+              <td>バーコード・QRコードのスキャンで読み取ったコード値</td>
+              <td>食材をすばやく追加するため</td>
+              <td>端末内にのみ保存 · サーバー送信なし</td>
+            </tr>
+            <tr>
+              <td>今日のおすすめ献立、買い物リスト、家計簿メモ（任意入力）</td>
+              <td>献立のおすすめと、買い物・入荷・支出の整理表示</td>
+              <td>端末内にのみ保存 · 利用者が削除するか、アプリを削除するまで</td>
+            </tr>
+            <tr>
+              <td>JSONバックアップファイル（利用者がエクスポートを選んだ場合）</td>
+              <td>利用者自身が保管・復元するため</td>
+              <td>利用者が選んだ端末の保存先にのみ保存</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>重要:</strong> 上記の情報は、利用者の端末のアプリ保存領域にのみ存在します。アプリを削除するか、アプリ内のデータ初期化（初期化機能）、または端末設定でのアプリデータ削除を実行すると直ちに削除され、運営者が復元することはできません。
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. カメラ権限</h2>
+        <p>本アプリは、バーコード・QRコードのスキャン機能のために、端末のカメラ権限（<code>CAMERA</code>）を要求します。</p>
+        <ul>
+          <li><strong>利用目的:</strong> 食品のバーコードとQRコードを認識し、食材をすばやく追加するためだけに使用します。</li>
+          <li><strong>処理方式:</strong> カメラに映る映像は端末内でのみリアルタイムに処理され、写真や映像が外部サーバーへ送信・保存されることはありません。</li>
+          <li><strong>任意の権限:</strong> カメラ権限を許可しなくても、手入力でアプリのすべての機能を利用できます。権限は端末設定の「アプリの権限」からいつでも取り消せます。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. 個人情報の利用目的、第三者への提供、業務の委託</h2>
+        <ul>
+          <li><strong>利用目的:</strong> 本アプリは、利用者が端末で入力した情報を、その端末内で表示・計算する用途にのみ使用します。</li>
+          <li><strong>第三者への提供:</strong> 個人情報を収集しないため、第三者へ提供・販売・共有する情報はありません。</li>
+          <li><strong>業務の委託:</strong> 外部サーバーやクラウドサービスに処理を委託している事業者はありません。</li>
+          <li><strong>国外への移転:</strong> 国外へ移転する情報はありません。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>5. 広告・決済・アカウント</h2>
+        <ul>
+          <li><strong>広告:</strong> アプリ内に広告（AdMob などの第三者広告）を掲載していません。</li>
+          <li><strong>決済:</strong> 本アプリは無料で、アプリ内課金はありません。アプリで決済情報の入力を受けることはありません。</li>
+          <li><strong>アカウント:</strong> ログインアカウントがないため、アカウント削除の手続きは必要ありません。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>6. 外部リンク（「シェフオンキープ」）およびアフィリエイトについて</h2>
+        <p>本アプリは、買い物や料理の食材を探せるよう、運営者が運営するキュレーションショップ<strong>「シェフオンキープ」</strong>（<a href="https://korbell55-sketch.github.io/chefonkeep/jp/" rel="noopener">https://korbell55-sketch.github.io/chefonkeep/jp/</a>）へのリンクを提供しています。</p>
+        <ul>
+          <li>リンクをタップすると、端末の既定のブラウザ（または選択したブラウザ）で外部のウェブページが開きます。アプリが自動的に個人情報を渡すことはありません。</li>
+          <li>外部のショッピングモールおよび各販売店（トスショッピング、Gマーケット、AliExpress、Temu など）でのアクセス記録・Cookie・購入情報の取り扱いは、それぞれのサイトのプライバシーポリシーおよび利用規約に従います。</li>
+          <li><strong>アフィリエイトの開示:</strong> 「シェフオンキープ」はアフィリエイト広告のリンクを含み、利用者がそのリンクを通じて購入した場合、「シェフオンキープ」の運営者が一定額の手数料を受け取ることがあります。表示している価格は参考であり、実際の価格・送料は各ショッピングモールでご確認ください。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>7. 利用者の権利とデータの削除方法</h2>
+        <ul>
+          <li><strong>端末内の自分のデータの削除:</strong> アプリ内の初期化機能を使うか、端末設定で「冷蔵庫シェフ」のアプリデータを削除するか、アプリを削除すると、端末に保存されたすべての情報が削除されます。</li>
+          <li><strong>バックアップファイル:</strong> 利用者がエクスポートしたJSONバックアップファイルは、利用者自身が削除できます。</li>
+          <li><strong>お問い合わせ・ご要望:</strong> バグ報告、改善・修正のご意見、プライバシーに関するお問い合わせ・ご要望は、下記のメールアドレスまでお送りください。運営者が確認のうえ、対応結果をご案内します。</li>
+        </ul>
+        <div class="callout">
+          <strong>バグ報告および改善・修正のご意見のお問い合わせ: <a href="mailto:korbell55@gmail.com" style="color:inherit;text-decoration:underline;">korbell55@gmail.com</a></strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>8. 児童の個人情報</h2>
+        <p>「冷蔵庫シェフ」は満18歳以上の利用者を対象としており、児童を対象としていません。本アプリは、児童を含め、誰の個人情報も収集しません。</p>
+      </section>
+
+      <section class="card">
+        <h2>9. セキュリティ</h2>
+        <p>すべてのデータは外部サーバーではなく利用者の端末にのみ保存されるため、端末のロック機能（画面ロック、生体認証など）で保護されます。端末の紛失・譲渡・修理の際は、端末設定でアプリデータを削除してください。</p>
+      </section>
+
+      <section class="card">
+        <h2>10. プライバシーポリシーの変更</h2>
+        <p>アプリの機能や関連法令の変更に伴い、このポリシーを変更することがあります。変更する際は、このページに変更内容を掲載し、ページ上部の施行日を更新します。重要な変更がある場合は、アプリまたはストアの掲載情報を通じてお知らせします。</p>
+      </section>
+
+      <section class="card">
+        <h2>11. お問い合わせ先</h2>
+        <table>
+          <tbody>
+            <tr><th>運営者</th><td>ウィテックオン (WeTechOn)</td></tr>
+            <tr><th>アプリ名</th><td>冷蔵庫シェフ（Fridge Chef） · <code>com.weteckon.fridge</code></td></tr>
+            <tr><th>メール</th><td><a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></td></tr>
+            <tr><th>施行日</th><td>2026年12月24日</td></tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>バグ報告および改善・修正のご意見のお問い合わせ: <a href="mailto:korbell55@gmail.com" style="color:inherit;text-decoration:underline;">korbell55@gmail.com</a></strong>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <p class="contact-line">バグ報告および改善・修正のご意見のお問い合わせ: <a href="mailto:korbell55@gmail.com">korbell55@gmail.com</a></p>
+      <p>運営 · ウィテックオン (WeTechOn) · アプリ「冷蔵庫シェフ」<code>com.weteckon.fridge</code></p>
+      <p>韓国語版: <a href="../privacy-fridge-chef.html">냉장고쉐프 개인정보처리방침</a> · <a href="./index.html">シェフオンキープ ホーム</a></p>
+      <p>© 2026 WeTechOn. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>

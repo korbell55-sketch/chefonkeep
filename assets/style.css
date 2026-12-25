@@ -299,6 +299,9 @@ a { color: inherit; }
 .footer-contact { margin: 0; font-size: 0.82rem; }
 .footer-contact a { color: var(--mint-deep); font-weight: 800; text-decoration: none; }
 .footer-contact a:hover { text-decoration: underline; }
+.footer-links { margin: 0; font-size: 0.82rem; }
+.footer-links a { color: var(--mint-deep); font-weight: 700; text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
 .footer-notes { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
 .footer-notes p { margin: 0; font-size: 0.73rem; line-height: 1.55; color: var(--faint); }
 .footer-copy { margin: 2px 0 0; font-size: 0.7rem; color: var(--faint); }

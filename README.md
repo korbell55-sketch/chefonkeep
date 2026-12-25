@@ -145,3 +145,10 @@ python3 work/chefonkeep/e2e_test.py
 - 한국판 `data/links.json`: 링크프라이스 G마켓 12종의 `tu` 대상을 DNS 오류가 나던 `search.gmarket.co.kr/search?keyword=`에서 실제 검색 페이지 **`https://www.gmarket.co.kr/n/search?keyword=`** 로 교체(브라우저에서 bestmore.net → link.gmarket.co.kr → G마켓 검색결과 확인).
 - `/jp/`: 간편식·주방·정리용품 18종을 **Amazon.co.jp アソシエイト (Associate ID `chefonkeep-22`)** `https://www.amazon.co.jp/dp/{ASIN}?tag=chefonkeep-22` 로 연결, 신선 10종은 `ja.aliexpress.com` 검색 템플릿 유지. 기존 AliExpress 승인 5종 링크는 `meta.affiliate.aliexpressApprovedLinks`에 보관.
 - `/jp/` 고지: 상단 `当ページはアフィリエイト広告（PR）を含みます…` + 카드 배지 `PR · …` + 푸터 Amazon 필수 고지·가격 변동 안내. Amazon 18종은 수동 가격 대신 `Amazon.co.jpで確認`.
+
+## 2026-12-26 업데이트 — 푸터 정리 + 한·일 개인정보처리방침
+
+- 한국판 `index.html` 푸터: 아직 가입하지 않은 `쿠팡 파트너스` 문구를 빼고, 실제 연결된 4곳(알리익스프레스 어필리에이트·테무·토스쇼핑 쉐어링크·G마켓(링크프라이스)) 기준으로 수정. 푸터에 **개인정보처리방침**(`./privacy-fridge-chef.html`) 링크 추가.
+- `/jp/index.html` 푸터: **プライバシーポリシー**(`./privacy-fridge-chef.html`) 링크 추가.
+- `/jp/privacy-fridge-chef.html` 신설: 한국어 `privacy-fridge-chef.html`의 일본어판(문의 `korbell55@gmail.com`, 시행일 2026年12月24日). 한국어판과 `hreflang`(ko↔ja)으로 서로 연결, `sitemap.xml`에도 추가.
+- `e2e_test.py`: 바뀐 푸터 문구·개인정보처리방침 링크·한·일 방침 페이지 검증을 추가하고, 그동안 사이트 구조와 어긋났던 정적 점검 4건(외부 링크 예외·sitemap loc 수·모바일 헤더 칩 선택자 등)을 현재 구조에 맞게 갱신 → **240 PASS / 0 FAIL**. `e2e_jp_test.py` → **39 PASS / 0 FAIL**.
