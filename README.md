@@ -139,3 +139,9 @@ python3 work/chefonkeep/e2e_test.py
 - **추후 교체**: 楽天市場·Amazon.co.jp·Qoo10 등이 열리면 `data/links-ja.json` 의 `links[상품id]` 에 URL을 넣거나 `searchTemplates` 에 판매처를 추가하고 `products-ja.json` 의 `store`/`badge`만 바꾸면 앱 재빌드 없이 반영됩니다.
 - 문의 `korbell55@gmail.com` · 제휴 고지(アフィリエイト広告) 푸터 포함 · ko↔ja `hreflang`·`sitemap.xml` `/jp/` 추가 · 한국판 헤더에 `日本語版` 링크 추가.
 - 테스트: `python3 work/chefonkeep/e2e_jp_test.py` → **31 PASS / 0 FAIL** (jp 28종·링크 우선순위 5+23·검색/탭/빈결과·모바일·콘솔 0·외부요청 0·ko 회귀)
+
+## 2026-12-25 업데이트 — G마켓 딥링크 수정 + /jp/ 아마존 재팬 연결
+
+- 한국판 `data/links.json`: 링크프라이스 G마켓 12종의 `tu` 대상을 DNS 오류가 나던 `search.gmarket.co.kr/search?keyword=`에서 실제 검색 페이지 **`https://www.gmarket.co.kr/n/search?keyword=`** 로 교체(브라우저에서 bestmore.net → link.gmarket.co.kr → G마켓 검색결과 확인).
+- `/jp/`: 간편식·주방·정리용품 18종을 **Amazon.co.jp アソシエイト (Associate ID `chefonkeep-22`)** `https://www.amazon.co.jp/dp/{ASIN}?tag=chefonkeep-22` 로 연결, 신선 10종은 `ja.aliexpress.com` 검색 템플릿 유지. 기존 AliExpress 승인 5종 링크는 `meta.affiliate.aliexpressApprovedLinks`에 보관.
+- `/jp/` 고지: 상단 `当ページはアフィリエイト広告（PR）を含みます…` + 카드 배지 `PR · …` + 푸터 Amazon 필수 고지·가격 변동 안내. Amazon 18종은 수동 가격 대신 `Amazon.co.jpで確認`.
