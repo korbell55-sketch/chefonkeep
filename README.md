@@ -126,3 +126,16 @@ python3 work/chefonkeep/e2e_test.py
 
 - 저장소: `korbell55-sketch/chefonkeep` (공개) · GitHub Pages `main` 브랜치 `/` (root)
 - 정적 파일만 올립니다. 서버·빌드·비밀값 없음.
+
+
+## 日本語版 `/jp/` (2026-12-25 추가)
+
+- 공개 주소: **https://korbell55-sketch.github.io/chefonkeep/jp/** · 앱에서 검색: `.../jp/?q=豆腐`
+- 구조는 한국판과 동일한 파스텔 큐레이션 쇼핑몰(헤더·검색·탭 4개·상품 카드 28종·푸터)이며, 일본어 문구·엔화 参考価格(2026年12月 参考)·AliExpress 배지로 표시합니다.
+- 파일: `jp/index.html`, `jp/app.js`, `data/products-ja.json`(28종), `data/links-ja.json`
+  - `jp/index.html` 은 `../assets/style.css`(공통 스타일)와 `../favicon.svg`, `./app.js` 를 씁니다. `jp/app.js` 는 `../data/products-ja.json`·`../data/links-ja.json` 을 읽습니다.
+  - 재생성: `python3 work/chefonkeep/build_jp.py` (products-ja/links-ja/jp/app.js) — `jp/index.html` 은 직접 편집합니다.
+- 링크: `links-ja.json` 의 `links[상품id]` — **AliExpress Portals 승인 트래킹 링크 5종**(olive-oil·pasta·almond·silicone-container·measuring-cup, Tracking ID `chefonkeep`)이 우선 적용되고, 나머지 23종은 `searchTemplates.ali`(`https://ja.aliexpress.com/w/wholesale-{q}.html`)로 연결됩니다.
+- **추후 교체**: 楽天市場·Amazon.co.jp·Qoo10 등이 열리면 `data/links-ja.json` 의 `links[상품id]` 에 URL을 넣거나 `searchTemplates` 에 판매처를 추가하고 `products-ja.json` 의 `store`/`badge`만 바꾸면 앱 재빌드 없이 반영됩니다.
+- 문의 `korbell55@gmail.com` · 제휴 고지(アフィリエイト広告) 푸터 포함 · ko↔ja `hreflang`·`sitemap.xml` `/jp/` 추가 · 한국판 헤더에 `日本語版` 링크 추가.
+- 테스트: `python3 work/chefonkeep/e2e_jp_test.py` → **31 PASS / 0 FAIL** (jp 28종·링크 우선순위 5+23·검색/탭/빈결과·모바일·콘솔 0·외부요청 0·ko 회귀)

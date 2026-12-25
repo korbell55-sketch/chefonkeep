@@ -1,8 +1,8 @@
 {
   "meta": {
     "service": "쉐프온킵 (ChefOnKeep)",
-    "updatedAt": "2026-12-24",
-    "note": "links[상품 id]에 실제 발급된 제휴 링크가 있습니다(2026-12-24, 28종 전부). 값이 있으면 products.json의 url보다 우선 적용됩니다. 판매처 공통 검색 URL 템플릿은 searchTemplates에 있고, 링크별 판매처·상품 정보와 미연결/보류 현황은 affiliate·details에 기록합니다.",
+    "updatedAt": "2026-12-25",
+    "note": "links[상품 id]에 실제 발급된 제휴 링크가 있습니다(2026-12-24, 28종 전부). 값이 있으면 products.json의 url보다 우선 적용됩니다. 판매처 공통 검색 URL 템플릿은 searchTemplates에 있고, 링크별 판매처·상품 정보와 미연결/보류 현황은 affiliate·details에 기록합니다. 2026-12-25: 링크프라이스 G마켓 딥링크 12종의 tu 대상을 존재하지 않는 search.gmarket.co.kr/search?keyword= 에서 실제 검색 페이지인 https://www.gmarket.co.kr/n/search?keyword= 로 교체(브라우저에서 검색 결과 표시 확인).",
     "storeLabels": {
       "coupang": "쿠팡 추천",
       "ali": "알리 K-Venue",
@@ -11,7 +11,7 @@
       "gmarket": "G마켓"
     },
     "affiliate": {
-      "updatedAt": "2026-12-24",
+      "updatedAt": "2026-12-25",
       "connected": [
         {
           "key": "aliexpress",
@@ -75,7 +75,7 @@
             "sesame-oil",
             "kitchen-towel"
           ],
-          "note": "링크프라이스에서 G마켓 자동 승인(승인 신청 즉시 승인완료) 후 G마켓 검색 결과 URL을 딥링크로 변환(bestmore.net). G마켓 제휴 커미션 최대 0.6%."
+          "note": "링크프라이스에서 G마켓 자동 승인(승인 신청 즉시 승인완료) 후 G마켓 검색 결과 URL을 딥링크로 변환(bestmore.net). G마켓 제휴 커미션 최대 0.6%. 2026-12-25: tu 대상 URL을 https://www.gmarket.co.kr/n/search?keyword= 로 수정(기존 search.gmarket.co.kr는 DNS 오류)."
         }
       ],
       "pending": [
@@ -109,28 +109,28 @@
   "links": {
     "egg": "https://toss.shopping/_m/vOjnOkpk",
     "tofu": "https://toss.shopping/_m/FMzyjRXm",
-    "green-onion": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EB%258C%2580%25ED%258C%258C",
+    "green-onion": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EB%258C%2580%25ED%258C%258C",
     "pork": "https://toss.shopping/_m/DZnbbuG6",
     "milk": "https://toss.shopping/_m/trP9iipz",
-    "onion": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%2596%2591%25ED%258C%258C%25203kg",
-    "ssam": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%258C%2588%25EC%25B1%2584%25EC%2586%258C",
-    "spinach": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%258B%259C%25EA%25B8%2588%25EC%25B9%2598",
-    "woosamgyeop": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%259A%25B0%25EC%2582%25BC%25EA%25B2%25B9%25202kg",
-    "perilla": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EA%25B9%25BB%25EC%259E%258E",
-    "nuts100": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25ED%2595%2598%25EB%25A3%25A8%25EA%25B2%25AC%25EA%25B3%25BC%2520100%25EB%25B4%2589",
+    "onion": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%2596%2591%25ED%258C%258C%25203kg",
+    "ssam": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%258C%2588%25EC%25B1%2584%25EC%2586%258C",
+    "spinach": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%258B%259C%25EA%25B8%2588%25EC%25B9%2598",
+    "woosamgyeop": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%259A%25B0%25EC%2582%25BC%25EA%25B2%25B9%25202kg",
+    "perilla": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EA%25B9%25BB%25EC%259E%258E",
+    "nuts100": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25ED%2595%2598%25EB%25A3%25A8%25EA%25B2%25AC%25EA%25B3%25BC%2520100%25EB%25B4%2589",
     "red-peanut": "https://temu.to/k/g7panl7lwhw",
     "olive-oil": "https://s.click.aliexpress.com/e/_c3YHOsbs",
     "pasta": "https://s.click.aliexpress.com/e/_c388ru3o",
-    "tuna": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EC%25B9%2598%25EC%25BA%2594",
+    "tuna": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EC%25B9%2598%25EC%25BA%2594",
     "ramen": "https://toss.shopping/_m/fiwPGPlp",
-    "doenjang": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EB%2590%259C%25EC%259E%25A5%25201kg",
-    "chili-powder": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EA%25B3%25A0%25EC%25B6%25A7%25EA%25B0%2580%25EB%25A3%25A8%2520500g",
-    "sesame-oil": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EA%25B8%25B0%25EB%25A6%2584",
+    "doenjang": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EB%2590%259C%25EC%259E%25A5%25201kg",
+    "chili-powder": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EA%25B3%25A0%25EC%25B6%25A7%25EA%25B0%2580%25EB%25A3%25A8%2520500g",
+    "sesame-oil": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25EC%25B0%25B8%25EA%25B8%25B0%25EB%25A6%2584",
     "almond": "https://s.click.aliexpress.com/e/_c3ge3Ul4",
     "fridge-box": "https://temu.to/k/gbgsn1x1oz7",
     "silicone-container": "https://s.click.aliexpress.com/e/_c36DtAeO",
     "zipper-bag": "https://toss.shopping/_m/1Bdf51IA",
-    "kitchen-towel": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fsearch.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25ED%2582%25A4%25EC%25B9%259C%25ED%2583%2580%25EC%259B%2594",
+    "kitchen-towel": "https://bestmore.net/click.php?m=gmarket&a=A100712946&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.gmarket.co.kr%2Fn%2Fsearch%3Fkeyword%3D%25ED%2582%25A4%25EC%25B9%259C%25ED%2583%2580%25EC%259B%2594",
     "ice-tray": "https://temu.to/k/gxctopxyfof",
     "measuring-cup": "https://s.click.aliexpress.com/e/_c3QUL5SK",
     "seasoning-jar": "https://temu.to/k/gu7ev3q7257",
@@ -151,7 +151,7 @@
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "대파",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EB%8C%80%ED%8C%8C"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EB%8C%80%ED%8C%8C"
     },
     "pork": {
       "platform": "toss-sharelink",
@@ -167,37 +167,37 @@
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "양파 3kg",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%96%91%ED%8C%8C%203kg"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%96%91%ED%8C%8C%203kg"
     },
     "ssam": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "쌈채소",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%8C%88%EC%B1%84%EC%86%8C"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%8C%88%EC%B1%84%EC%86%8C"
     },
     "spinach": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "시금치",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%8B%9C%EA%B8%88%EC%B9%98"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%8B%9C%EA%B8%88%EC%B9%98"
     },
     "woosamgyeop": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "우삼겹 2kg",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%9A%B0%EC%82%BC%EA%B2%B9%202kg"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%9A%B0%EC%82%BC%EA%B2%B9%202kg"
     },
     "perilla": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "깻잎",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EA%B9%BB%EC%9E%8E"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EA%B9%BB%EC%9E%8E"
     },
     "nuts100": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "하루견과 100봉",
-      "target": "https://search.gmarket.co.kr/search?keyword=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20100%EB%B4%89"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%ED%95%98%EB%A3%A8%EA%B2%AC%EA%B3%BC%20100%EB%B4%89"
     },
     "red-peanut": {
       "platform": "temu",
@@ -218,7 +218,7 @@
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "참치캔",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%B0%B8%EC%B9%98%EC%BA%94"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%B0%B8%EC%B9%98%EC%BA%94"
     },
     "ramen": {
       "platform": "toss-sharelink",
@@ -229,19 +229,19 @@
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "된장 1kg",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EB%90%9C%EC%9E%A5%201kg"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EB%90%9C%EC%9E%A5%201kg"
     },
     "chili-powder": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "고춧가루 500g",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EA%B3%A0%EC%B6%A7%EA%B0%80%EB%A3%A8%20500g"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EA%B3%A0%EC%B6%A7%EA%B0%80%EB%A3%A8%20500g"
     },
     "sesame-oil": {
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "참기름",
-      "target": "https://search.gmarket.co.kr/search?keyword=%EC%B0%B8%EA%B8%B0%EB%A6%84"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%EC%B0%B8%EA%B8%B0%EB%A6%84"
     },
     "almond": {
       "platform": "aliexpress",
@@ -267,7 +267,7 @@
       "platform": "linkprice-gmarket",
       "merchant": "G마켓",
       "keyword": "키친타월",
-      "target": "https://search.gmarket.co.kr/search?keyword=%ED%82%A4%EC%B9%9C%ED%83%80%EC%9B%94"
+      "target": "https://www.gmarket.co.kr/n/search?keyword=%ED%82%A4%EC%B9%9C%ED%83%80%EC%9B%94"
     },
     "ice-tray": {
       "platform": "temu",

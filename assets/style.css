@@ -97,6 +97,12 @@ a { color: inherit; }
 }
 .hero-desc { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
 .hero-desc strong { color: var(--ink); font-weight: 700; }
+.aff-top-note {
+  margin: 10px auto 0; max-width: 720px; text-align: center;
+  font-size: 0.76rem; font-weight: 700; color: var(--peach-deep);
+  background: var(--peach-bg); border: 1px solid var(--peach-border);
+  border-radius: 999px; padding: 6px 14px;
+}
 
 /* ---------- Search ---------- */
 .search-wrap { max-width: 640px; margin: 6px auto 0; }
@@ -213,6 +219,7 @@ a { color: inherit; }
 }
 .badge-coupang { background: var(--peach-bg); border-color: var(--peach-border); color: var(--peach-deep); }
 .badge-ali { background: var(--sky-bg); border-color: var(--sky-border); color: var(--sky-deep); }
+.badge-amazon { background: var(--butter-bg); border-color: var(--butter-border); color: var(--butter-deep); }
 .badge-temu { background: var(--lav-bg); border-color: var(--lav-border); color: var(--lav-deep); }
 .badge-toss { background: var(--butter-bg); border-color: var(--butter-border); color: var(--butter-deep); }
 .badge-gmarket { background: var(--rose-bg); border-color: var(--rose-border); color: var(--rose-deep); }

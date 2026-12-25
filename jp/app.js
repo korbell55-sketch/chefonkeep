@@ -14,6 +14,7 @@
   const STORE_META = {
     coupang: { badge: 'Coupang', cls: 'badge-coupang' },
     ali: { badge: 'AliExpress', cls: 'badge-ali' },
+    amazon: { badge: 'Amazon.co.jp', cls: 'badge-amazon' },
     temu: { badge: 'Temu', cls: 'badge-temu' },
     toss: { badge: 'トスショッピング', cls: 'badge-toss' },
     gmarket: { badge: 'Gマーケット', cls: 'badge-gmarket' }
@@ -136,7 +137,7 @@
 
     const badgeEl = document.createElement('span');
     badgeEl.className = `badge ${badge.cls}`;
-    badgeEl.textContent = badge.badge;
+    badgeEl.textContent = `PR · ${badge.badge}`;
 
     top.append(emoji, badgeEl);
 

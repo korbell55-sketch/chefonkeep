@@ -2,7 +2,7 @@
   "meta": {
     "service": "シェフオンキープ (ChefOnKeep) 日本語版",
     "updatedAt": "2026-12-25",
-    "note": "links[商品id] に実際に発行済みのアフィリエイトリンクがあります（AliExpress Portals・Tracking ID chefonkeep の5商品）。値がある商品は products-ja.json の url より優先されます。未接続の商品は searchTemplates.ali（ja.aliexpress.com 検索）を使います。楽天市場・Amazon.co.jp・Qoo10 などが接続できたら links[商品id] に URL を入れるか searchTemplates を追加するだけで切り替わります。",
+    "note": "links[商品id] に実際のアフィリエイトリンクがあります（Amazon.co.jp アソシエイト Associate ID: chefonkeep-22 の18品）。値がある商品は products-ja.json の url より優先されます。残りの10品は searchTemplates.ali（ja.aliexpress.com 検索）を使います。",
     "storeLabels": {
       "ali": "AliExpress",
       "rakuten": "楽天市場",
@@ -16,6 +16,34 @@
       "updatedAt": "2026-12-25",
       "connected": [
         {
+          "key": "amazon-jp",
+          "label": "Amazon.co.jp アソシエイト",
+          "associateId": "chefonkeep-22",
+          "tag": "chefonkeep-22",
+          "productCount": 18,
+          "ids": [
+            "nuts100",
+            "red-peanut",
+            "olive-oil",
+            "pasta",
+            "tuna",
+            "ramen",
+            "doenjang",
+            "chili-powder",
+            "sesame-oil",
+            "almond",
+            "fridge-box",
+            "silicone-container",
+            "zipper-bag",
+            "kitchen-towel",
+            "ice-tray",
+            "measuring-cup",
+            "seasoning-jar",
+            "storage-basket"
+          ],
+          "note": "2026-12-25 接続。links[商品id] に https://www.amazon.co.jp/dp/{ASIN}?tag=chefonkeep-22 を設定（ASINは amazon.co.jp の検索結果・商品ページで実在を確認）。"
+        },
+        {
           "key": "aliexpress",
           "label": "AliExpress Portals（アフィリエイト）",
           "trackingId": "chefonkeep",
@@ -27,21 +55,23 @@
             "silicone-container",
             "measuring-cup"
           ],
-          "note": "2026-12-24 承認・Tracking ID chefonkeep 発行。商品別リンクを links[商品id] に設定。"
+          "status": "superseded_by_amazon",
+          "note": "2026-12-24 承認・Tracking ID chefonkeep 発行。アマゾンと重なる5品は Amazon.co.jp を優先表示に変更。発行済みリンクは aliexpressApprovedLinks に保管（戻す場合は links[商品id] に再設定）。"
         }
       ],
+      "aliexpressApprovedLinks": {
+        "olive-oil": "https://s.click.aliexpress.com/e/_c3YHOsbs",
+        "pasta": "https://s.click.aliexpress.com/e/_c388ru3o",
+        "almond": "https://s.click.aliexpress.com/e/_c3ge3Ul4",
+        "silicone-container": "https://s.click.aliexpress.com/e/_c36DtAeO",
+        "measuring-cup": "https://s.click.aliexpress.com/e/_c3QUL5SK"
+      },
       "pending": [
         {
           "key": "rakuten",
           "label": "楽天市場（楽天アフィリエイト）",
           "status": "not_connected",
           "note": "日本国内の銀行口座が必要なため未接続。接続後 links-ja.json の links を差し替え。"
-        },
-        {
-          "key": "amazon-jp",
-          "label": "Amazon.co.jp アソシエイト",
-          "status": "not_connected",
-          "note": "海外在住はギフト券支払いのみ。接続後 links-ja.json の links を差し替え。"
         },
         {
           "key": "qoo10",
@@ -62,10 +92,23 @@
     "ali": "https://ja.aliexpress.com/w/wholesale-{q}.html"
   },
   "links": {
-    "olive-oil": "https://s.click.aliexpress.com/e/_c3YHOsbs",
-    "pasta": "https://s.click.aliexpress.com/e/_c388ru3o",
-    "almond": "https://s.click.aliexpress.com/e/_c3ge3Ul4",
-    "silicone-container": "https://s.click.aliexpress.com/e/_c36DtAeO",
-    "measuring-cup": "https://s.click.aliexpress.com/e/_c3QUL5SK"
+    "nuts100": "https://www.amazon.co.jp/dp/B0DF2M5ZPR?tag=chefonkeep-22",
+    "red-peanut": "https://www.amazon.co.jp/dp/B0DXV5Q7FL?tag=chefonkeep-22",
+    "olive-oil": "https://www.amazon.co.jp/dp/B0HPGV3ZCG?tag=chefonkeep-22",
+    "pasta": "https://www.amazon.co.jp/dp/B001W81NBY?tag=chefonkeep-22",
+    "tuna": "https://www.amazon.co.jp/dp/B07YYNSDBB?tag=chefonkeep-22",
+    "ramen": "https://www.amazon.co.jp/dp/B01LWPR3A1?tag=chefonkeep-22",
+    "doenjang": "https://www.amazon.co.jp/dp/B007EJ8RZU?tag=chefonkeep-22",
+    "chili-powder": "https://www.amazon.co.jp/dp/B08MCTFJ6V?tag=chefonkeep-22",
+    "sesame-oil": "https://www.amazon.co.jp/dp/B00E9OF73S?tag=chefonkeep-22",
+    "almond": "https://www.amazon.co.jp/dp/B09J46TTLK?tag=chefonkeep-22",
+    "fridge-box": "https://www.amazon.co.jp/dp/B0FQ58P56L?tag=chefonkeep-22",
+    "silicone-container": "https://www.amazon.co.jp/dp/B0HHZMK44T?tag=chefonkeep-22",
+    "zipper-bag": "https://www.amazon.co.jp/dp/B0FR9RFRCS?tag=chefonkeep-22",
+    "kitchen-towel": "https://www.amazon.co.jp/dp/B0GR4TS7RN?tag=chefonkeep-22",
+    "ice-tray": "https://www.amazon.co.jp/dp/B0DZ64R5PM?tag=chefonkeep-22",
+    "measuring-cup": "https://www.amazon.co.jp/dp/B0GWCL4LMK?tag=chefonkeep-22",
+    "seasoning-jar": "https://www.amazon.co.jp/dp/B0FWPTJTPN?tag=chefonkeep-22",
+    "storage-basket": "https://www.amazon.co.jp/dp/B0C773RK4D?tag=chefonkeep-22"
   }
 }
