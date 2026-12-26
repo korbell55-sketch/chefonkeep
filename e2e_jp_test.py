@@ -36,10 +36,25 @@ def check(name, cond, extra=""):
     print(("PASS " if cond else "FAIL ") + name + ((" :: " + str(extra)) if extra else ""))
 
 external = []
+tracking = []
+GA_HOSTS = ("www.googletagmanager.com", "googletagmanager.com", "www.google-analytics.com", "google-analytics.com",
+            "region1.google-analytics.com", "analytics.google.com", "region1.analytics.google.com")
+
+def is_tracking_url(u):
+    from urllib.parse import urlparse
+    host = (urlparse(u).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in GA_HOSTS)
+
 def route_handler(route):
     u = route.request.url
     if u.startswith(ORIGIN) or u.startswith("data:") or u.startswith("blob:"):
         route.continue_()
+    elif is_tracking_url(u):
+        tracking.append(u)
+        if "googletagmanager.com/gtag/js" in u:
+            route.fulfill(status=200, content_type="application/javascript", body="window.__gtagStubLoaded = true;")
+        else:
+            route.fulfill(status=204, body="")
     else:
         external.append(u)
         route.abort()
@@ -127,6 +142,23 @@ with sync_playwright() as pw:
     check("no console/page errors (desktop jp)", len([l for l in logs if l[0] in ("error", "pageerror")]) == 0, [l for l in logs if l[0] in ("error", "pageerror")][:3])
     check("zero external requests (desktop jp)", len(external) == 0, external[:3])
     check("desktop: no horizontal overflow", page.evaluate("document.documentElement.scrollWidth") <= page.evaluate("window.innerWidth"))
+
+    # GA4 추적: gtag.js 요청 + page_view(ja) + 카드 클릭 affiliate_click(amazon_jp/aliexpress)
+    check("tracking: gtag.js 요청 G-MF7DFGFS0F", any("googletagmanager.com/gtag/js" in u and "G-MF7DFGFS0F" in u for u in tracking), tracking)
+    def _ga_events():
+        return page.evaluate("""() => (window.dataLayer || []).map(a => ({cmd: String(a[0]||''), name: typeof a[1]==='string'?a[1]:'', params: (a[2] && typeof a[2]==='object' && !(a[2] instanceof Date)) ? JSON.parse(JSON.stringify(a[2])) : null})).filter(e => e.cmd === 'event')""")
+    pv = next((e["params"] for e in _ga_events() if e["name"] == "page_view"), {})
+    check("tracking jp: page_view language=ja", pv.get("language") == "ja" and pv.get("utm_source") == "(direct)", pv)
+    page.goto(URL + "?utm_source=instagram&utm_medium=bio", wait_until="load"); page.wait_for_timeout(600)
+    pv = next((e["params"] for e in _ga_events() if e["name"] == "page_view"), {})
+    check("tracking jp: UTM 유입 page_view utm_source=instagram · utm_medium=bio", pv.get("utm_source") == "instagram" and pv.get("utm_medium") == "bio", pv)
+    page.evaluate("""() => { window.__navBlock = (e) => { const a = e.target && e.target.closest ? e.target.closest('a.card-link') : null; if (a) e.preventDefault(); }; document.addEventListener('click', window.__navBlock, true); }""")
+    page.locator('#products .card[data-store="amazon"] a.card-link').first.click(); page.wait_for_timeout(200)
+    ev = [e["params"] for e in _ga_events() if e["name"] == "affiliate_click"]
+    check("tracking jp: amazon click → network=amazon_jp · language=ja · category", len(ev) == 1 and ev[0].get("network") == "amazon_jp" and ev[0].get("language") == "ja" and ev[0].get("category") in ("fresh", "pantry", "kitchen"), ev)
+    page.locator('#products .card[data-store="ali"] a.card-link').first.click(); page.wait_for_timeout(200)
+    ev = [e["params"] for e in _ga_events() if e["name"] == "affiliate_click"]
+    check("tracking jp: ali click → network=aliexpress · item_name", len(ev) == 2 and ev[1].get("network") == "aliexpress" and ev[1].get("item_name"), ev[:2])
     ctx.close()
 
     # mobile

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'self'; form-action 'self'" />
   <title>쉐프온킵 (ChefOnKeep) — 냉장고 장보기 큐레이션 | 신선식품·견과·밀폐용기 28종 참고가</title>
   <meta name="description" content="쉐프온킵(ChefOnKeep)은 냉장고쉐프가 고른 장보기 큐레이션 쇼핑몰입니다. 계란·두부·대파 등 신선·냉장, 하루견과·빨강땅콩·올리브유 등 가공·견과·간식, 냉장고 정리함·실리콘 밀폐용기 등 주방·밀폐용기까지 28종을 2026-12 참고가와 함께 한눈에 검색하세요." />
   <meta name="keywords" content="쉐프온킵, ChefOnKeep, 냉장고쉐프, 장보기, 장보기 큐레이션, 냉장고 정리, 신선·냉장, 계란, 두부, 대파, 돼지고기, 우유, 양파, 쌈채소, 하루견과, 빨강땅콩, 올리브유, 파스타면, 아몬드, 밀폐용기, 냉장고 정리함, 지퍼백, 주방용품, 토스쇼핑, G마켓, 알리익스프레스, 테무" />
@@ -37,6 +37,7 @@
   <meta name="twitter:image:alt" content="쉐프온킵 — 냉장고에 필요한 것만, 한 번에" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./assets/style.css" />
+  <script src="./assets/track.js" defer></script>
   <script src="./assets/app.js" defer></script>
 
   <!-- Structured data: WebSite + SearchAction (사이트 내 ?q= 검색) -->

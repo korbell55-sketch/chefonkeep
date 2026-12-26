@@ -152,3 +152,12 @@ python3 work/chefonkeep/e2e_test.py
 - `/jp/index.html` 푸터: **プライバシーポリシー**(`./privacy-fridge-chef.html`) 링크 추가.
 - `/jp/privacy-fridge-chef.html` 신설: 한국어 `privacy-fridge-chef.html`의 일본어판(문의 `korbell55@gmail.com`, 시행일 2026年12月24日). 한국어판과 `hreflang`(ko↔ja)으로 서로 연결, `sitemap.xml`에도 추가.
 - `e2e_test.py`: 바뀐 푸터 문구·개인정보처리방침 링크·한·일 방침 페이지 검증을 추가하고, 그동안 사이트 구조와 어긋났던 정적 점검 4건(외부 링크 예외·sitemap loc 수·모바일 헤더 칩 선택자 등)을 현재 구조에 맞게 갱신 → **240 PASS / 0 FAIL**. `e2e_jp_test.py` → **39 PASS / 0 FAIL**.
+
+## 2026-12-26 업데이트 — GA4 유입·클릭 추적 (`assets/track.js`)
+
+- **GA4**: 속성 `쉐프온킵 (ChefOnKeep)` · 웹 스트림 `쉐프온킵 웹 (ChefOnKeep Web)` (`https://korbell55-sketch.github.io/chefonkeep/`) · 측정 ID **`G-MF7DFGFS0F`**.
+- `assets/track.js`(자체 호스팅): gtag.js를 불러 페이지 뷰(`page_view`)와 유입 소스(`utm_source`·`utm_medium`·`utm_campaign`)를 보내고, 제휴 링크(`a.card-link`)를 누르면 **`affiliate_click`** 이벤트를 보냅니다 — `item_name`, `item_id`, `category`(fresh/pantry/kitchen), `network`(aliexpress·temu·toss_shop·gmarket·amazon_jp), `language`(ko/ja), `device_type`(mobile/desktop), `page_path`, `link_url`, `link_source`.
+- `index.html`·`jp/index.html`: `<script src="…/assets/track.js" defer>`를 `app.js`보다 먼저 추가, CSP에 `script-src https://www.googletagmanager.com`, `connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com`, `img-src https://*.google-analytics.com https://www.googletagmanager.com` 허용.
+- 한·일 개인정보처리방침 6항에 《쉐프온킵》 웹페이지의 Google Analytics(GA4) 방문 통계·쿠키(`_ga`) 사용 고지와 거부 방법을 추가.
+- 유입 링크 예: `https://korbell55-sketch.github.io/chefonkeep/?utm_source=instagram&utm_medium=bio`, `…?utm_source=tiktok&utm_medium=bio` (인스타 `@dohyeon2272`·틱톡 `@radeon20` 프로필 소개란에 등록).
+- `e2e_test.py` → **279 PASS / 0 FAIL** (추적 27건 추가, GA 요청은 스텁으로 대체), `e2e_jp_test.py` → **44 PASS / 0 FAIL**.

@@ -28,6 +28,10 @@ RESULTS_OUT = os.path.join(ROOT, "e2e_chefonkeep_results.json")
 
 LEGAL_1 = "이 페이지는 제휴마케팅이 포함된 광고로, 알리익스프레스 어필리에이트·테무·토스쇼핑 쉐어링크·G마켓(링크프라이스) 활동의 일환입니다. 링크를 통한 구매 시 일정액의 수수료를 제공받을 수 있습니다."
 LEGAL_2 = "표시 가격은 참고용이며 실제 가격·배송비는 각 쇼핑몰에서 확인하세요."
+GA_ID = "G-MF7DFGFS0F"
+GA_HOSTS = ("www.googletagmanager.com", "googletagmanager.com", "www.google-analytics.com", "google-analytics.com",
+            "region1.google-analytics.com", "analytics.google.com", "region1.analytics.google.com")
+GTAG_STUB = "window.__gtagStubLoaded = true;"
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -58,11 +62,28 @@ def norm(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+def is_tracking_url(url):
+    """GA4(googletagmanager.com / google-analytics.com) 요청인지 판별합니다."""
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in GA_HOSTS)
+
+
+tracking = []  # GA4로 나가는 요청 기록(테스트가 new_page를 열 때마다 초기화)
+
+
 def attach(ctx, errors, external):
     def route_handler(route):
         url = route.request.url
         if url.startswith(BASE) or url.startswith("data:") or url.startswith("about:"):
             route.continue_()
+        elif is_tracking_url(url):
+            tracking.append(url)
+            if "googletagmanager.com/gtag/js" in url:
+                route.fulfill(status=200, content_type="application/javascript", body=GTAG_STUB)
+            elif "google-analytics.com" in url or "analytics.google.com" in url:
+                route.fulfill(status=204, body="")
+            else:
+                route.fulfill(status=200, content_type="application/javascript", body="")
         else:
             external.append(url)
             route.abort()
@@ -71,6 +92,8 @@ def attach(ctx, errors, external):
 
 
 def new_page(browser, viewport=None, is_mobile=False, dsf=1, links_stub=None, products_stub=None, links_status=200, products_status=200):
+    global tracking
+    tracking = []
     kw = {}
     if viewport:
         kw["viewport"] = {"width": viewport[0], "height": viewport[1]}
@@ -178,6 +201,28 @@ def test_static_files():
     check("style.css: 외부 URL 없음", "url(http" not in css and "@import" not in css)
     check("app.js: innerHTML 미사용", "innerHTML" not in js and "insertAdjacentHTML" not in js)
     check("app.js: ?q 쿼리 파라미터 지원", "URLSearchParams(location.search)" in js and "params.get('q')" in js)
+
+    # 클릭 추적 (GA4) 정적 점검
+    track = open(os.path.join(ROOT, "assets", "track.js"), encoding="utf-8").read()
+    jp_html = open(os.path.join(ROOT, "jp", "index.html"), encoding="utf-8").read()
+    check("track.js: GA4 측정 ID G-MF7DFGFS0F", GA_ID in track)
+    check("track.js: affiliate_click + 필수 파라미터 6종", all(k in track for k in ["affiliate_click", "item_name", "category", "network", "language", "device_type", "page_path"]))
+    check("track.js: page_view + utm_source/medium/campaign", all(k in track for k in ["page_view", "utm_source", "utm_medium", "utm_campaign"]))
+    check("track.js: network 매핑(aliexpress/temu/toss_shop/gmarket/amazon_jp)", all(k in track for k in ["aliexpress", "temu", "toss_shop", "gmarket", "amazon_jp"]))
+    check("track.js: innerHTML 미사용", "innerHTML" not in track)
+    check("index.html: track.js 로드(app.js보다 먼저)", 'src="./assets/track.js" defer' in html and html.index("track.js") < html.index("app.js"))
+    check("jp/index.html: track.js 로드(app.js보다 먼저)", 'src="../assets/track.js" defer' in jp_html and jp_html.index("track.js") < jp_html.index("app.js"))
+    csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    csp = csp.group(1) if csp else ""
+    check("index.html: CSP script-src googletagmanager 허용", "script-src 'self' https://www.googletagmanager.com" in csp, csp)
+    check("index.html: CSP connect-src google-analytics 허용", "https://*.google-analytics.com" in csp and "https://*.analytics.google.com" in csp, csp)
+    jcsp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', jp_html)
+    jcsp = jcsp.group(1) if jcsp else ""
+    check("jp/index.html: CSP GA 허용", "https://www.googletagmanager.com" in jcsp and "https://*.google-analytics.com" in jcsp, jcsp)
+    priv = open(os.path.join(ROOT, "privacy-fridge-chef.html"), encoding="utf-8").read()
+    jpriv = open(os.path.join(ROOT, "jp", "privacy-fridge-chef.html"), encoding="utf-8").read()
+    check("ko 방침: Google Analytics 고지", "Google Analytics" in priv and "_ga" in priv)
+    check("jp 방침: Google Analytics 고지", "Google Analytics" in jpriv and "_ga" in jpriv)
 
 
 def test_seo():
@@ -695,6 +740,126 @@ def test_privacy(browser):
     ctx.close()
 
 
+def ga_events(page):
+    """window.dataLayer에 쌓인 gtag 명령(config·event)을 읽습니다. (gtag.js는 테스트에서 스텁으로 대체)"""
+    raw = page.evaluate("""() => {
+      const out = [];
+      (window.dataLayer || []).forEach(a => {
+        try {
+          const cmd = String(a[0] || '');
+          const name = typeof a[1] === 'string' ? a[1] : '';
+          let params = null;
+          if (a[2] && typeof a[2] === 'object' && !(a[2] instanceof Date)) params = JSON.parse(JSON.stringify(a[2]));
+          out.push({cmd, name, params});
+        } catch (e) { /* ignore */ }
+      });
+      return out;
+    }""")
+    return raw or []
+
+
+def click_affiliate_no_nav(page, locator):
+    """새 창 이동을 막고(캡처 단계 preventDefault) 제휴 링크 클릭만 일으킵니다."""
+    page.evaluate("""() => {
+      if (!window.__navBlock) {
+        window.__navBlock = (e) => {
+          const a = e.target && e.target.closest ? e.target.closest('a.card-link') : null;
+          if (a) e.preventDefault();
+        };
+        document.addEventListener('click', window.__navBlock, true);
+      }
+    }""")
+    locator.click()
+
+
+def last_affiliate_event(page):
+    evs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "affiliate_click"]
+    return evs[-1]["params"] if evs else {}, len(evs)
+
+
+def test_tracking(browser):
+    print("\n== 7. 클릭 추적 (GA4 · page_view · affiliate_click) ==")
+    # (a) UTM 유입(데스크톱): page_view + 계란(토스쇼핑) 클릭
+    ctx, page, errors, external = new_page(browser, viewport=(1440, 900))
+    page.goto(BASE + "/?utm_source=instagram&utm_medium=bio&utm_campaign=launch", wait_until="load")
+    wait_cards_loaded(page)
+    page.wait_for_timeout(300)
+    check("추적: gtag.js 요청(googletagmanager · G-MF7DFGFS0F)", any("googletagmanager.com/gtag/js" in u and GA_ID in u for u in tracking), tracking)
+    all_ev = ga_events(page)
+    check("추적: config 명령에 측정 ID", any(e["cmd"] == "config" and e["name"] == GA_ID for e in all_ev), all_ev[:2])
+    pvs = [e for e in all_ev if e["cmd"] == "event" and e["name"] == "page_view"]
+    check("추적: page_view 이벤트 1건", len(pvs) == 1, all_ev)
+    pv = pvs[0]["params"] if pvs else {}
+    check("추적: page_view utm_source=instagram · utm_medium=bio · utm_campaign=launch",
+          pv.get("utm_source") == "instagram" and pv.get("utm_medium") == "bio" and pv.get("utm_campaign") == "launch", pv)
+    check("추적: page_view language=ko · device_type=desktop", pv.get("language") == "ko" and pv.get("device_type") == "desktop", pv)
+    check("추적: page_view page_location에 원래 UTM URL 유지", "utm_source=instagram" in (pv.get("page_location") or ""), pv.get("page_location"))
+
+    click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
+    a, n = last_affiliate_event(page)
+    check("추적: affiliate_click 이벤트 1건", n == 1, n)
+    check("추적: item_name=계란 · category=fresh", a.get("item_name") == "계란" and a.get("category") == "fresh", a)
+    check("추적: network=toss_shop", a.get("network") == "toss_shop", a)
+    check("추적: language=ko · device_type=desktop", a.get("language") == "ko" and a.get("device_type") == "desktop", a)
+    check("추적: page_path 기록", a.get("page_path") in ("/", "/index.html"), a.get("page_path"))
+    check("추적: link_url=계란 제휴 링크", a.get("link_url") == "https://toss.shopping/_m/vOjnOkpk", a.get("link_url"))
+
+    # 판매처별 network 매핑: G마켓 · 알리 · 테무
+    for kw, expected in [("대파", "gmarket"), ("올리브유", "aliexpress"), ("빨강땅콩", "temu")]:
+        page.fill("#searchInput", kw)
+        wait_summary(page, f"‘{kw}’ 검색 결과 1개")
+        click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
+        a, n = last_affiliate_event(page)
+        check(f"추적: '{kw}' 클릭 → network={expected}", a.get("network") == expected and a.get("item_name") == kw, a)
+    check("추적: 클릭 후 page_path에 검색어 기록", "q=" in (a.get("page_path") or ""), a.get("page_path"))
+    check("추적(데스크톱): 추적 외 외부 요청 0", len(external) == 0, external[:3])
+    check("추적(데스크톱): 콘솔 에러 0", len(errors) == 0, errors[:3])
+    ctx.close()
+
+    # (b) UTM 없는 직접 방문 → (direct)/(none)/(not set)
+    ctx, page, errors, external = new_page(browser, viewport=(1280, 800))
+    page.goto(BASE + "/", wait_until="load")
+    wait_cards_loaded(page)
+    page.wait_for_timeout(200)
+    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
+    pv = pvs[0]["params"] if pvs else {}
+    check("추적: UTM 없는 방문 → (direct)/(none)/(not set)",
+          pv.get("utm_source") == "(direct)" and pv.get("utm_medium") == "(none)" and pv.get("utm_campaign") == "(not set)", pv)
+    ctx.close()
+
+    # (c) 모바일(390×844) → device_type=mobile
+    ctx, page, errors, external = new_page(browser, viewport=(390, 844), is_mobile=True, dsf=2)
+    page.goto(BASE + "/?utm_source=tiktok&utm_medium=bio", wait_until="load")
+    wait_cards_loaded(page)
+    page.wait_for_timeout(200)
+    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
+    pv = pvs[0]["params"] if pvs else {}
+    check("추적(모바일): page_view device_type=mobile · utm_source=tiktok", pv.get("device_type") == "mobile" and pv.get("utm_source") == "tiktok", pv)
+    click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
+    a, n = last_affiliate_event(page)
+    check("추적(모바일): affiliate_click device_type=mobile", n == 1 and a.get("device_type") == "mobile" and a.get("network") == "toss_shop", a)
+    check("추적(모바일): 추적 외 외부 요청 0 · 콘솔 에러 0", len(external) == 0 and len(errors) == 0, (external[:3], errors[:3]))
+    ctx.close()
+
+    # (d) 일본어 /jp/ → language=ja · amazon_jp / aliexpress
+    ctx, page, errors, external = new_page(browser, viewport=(1280, 900))
+    page.goto(BASE + "/jp/index.html?utm_source=instagram&utm_medium=bio", wait_until="load")
+    _wait_fn(page, "document.getElementById('resultSummary').textContent !== '商品を読み込んでいます…'")
+    page.wait_for_timeout(200)
+    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
+    pv = pvs[0]["params"] if pvs else {}
+    check("추적(jp): page_view language=ja · utm_source=instagram", pv.get("language") == "ja" and pv.get("utm_source") == "instagram", pv)
+    click_affiliate_no_nav(page, page.locator('#products .card[data-store="amazon"] a.card-link').first)
+    a, n = last_affiliate_event(page)
+    check("추적(jp): Amazon 카드 클릭 → network=amazon_jp · language=ja", a.get("network") == "amazon_jp" and a.get("language") == "ja" and a.get("category") in ("fresh", "pantry", "kitchen"), a)
+    check("추적(jp): page_path=/jp/index.html", a.get("page_path") == "/jp/index.html", a.get("page_path"))
+    click_affiliate_no_nav(page, page.locator('#products .card[data-store="ali"] a.card-link').first)
+    a, n = last_affiliate_event(page)
+    check("추적(jp): AliExpress 카드 클릭 → network=aliexpress", a.get("network") == "aliexpress" and a.get("language") == "ja", a)
+    check("추적(jp): 추적 외 외부 요청 0 · 콘솔 에러 0", len(external) == 0 and len(errors) == 0, (external[:3], errors[:3]))
+    ctx.close()
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     os.makedirs(BROWSER_DIR, exist_ok=True)
@@ -706,6 +871,7 @@ def main():
         test_links_priority(browser)
         test_responsive(browser)
         test_privacy(browser)
+        test_tracking(browser)
         browser.close()
     srv.shutdown()
 
