@@ -147,11 +147,12 @@ with sync_playwright() as pw:
     check("tracking: gtag.js 요청 G-MF7DFGFS0F", any("googletagmanager.com/gtag/js" in u and "G-MF7DFGFS0F" in u for u in tracking), tracking)
     def _ga_events():
         return page.evaluate("""() => (window.dataLayer || []).map(a => ({cmd: String(a[0]||''), name: typeof a[1]==='string'?a[1]:'', params: (a[2] && typeof a[2]==='object' && !(a[2] instanceof Date)) ? JSON.parse(JSON.stringify(a[2])) : null})).filter(e => e.cmd === 'event')""")
-    pv = next((e["params"] for e in _ga_events() if e["name"] == "page_view"), {})
-    check("tracking jp: page_view language=ja", pv.get("language") == "ja" and pv.get("utm_source") == "(direct)", pv)
+    pv = next((e["params"] for e in _ga_events() if e["name"] == "utm_landing"), {})
+    check("tracking jp: UTM 없는 방문 → utm_landing 미전송", not pv, pv)
     page.goto(URL + "?utm_source=instagram&utm_medium=bio", wait_until="load"); page.wait_for_timeout(600)
-    pv = next((e["params"] for e in _ga_events() if e["name"] == "page_view"), {})
-    check("tracking jp: UTM 유입 page_view utm_source=instagram · utm_medium=bio", pv.get("utm_source") == "instagram" and pv.get("utm_medium") == "bio", pv)
+    pv = next((e["params"] for e in _ga_events() if e["name"] == "utm_landing"), {})
+    check("tracking jp: utm_landing language=ja · utm_source=instagram · utm_medium=bio", pv.get("language") == "ja" and pv.get("utm_source") == "instagram" and pv.get("utm_medium") == "bio", pv)
+    check("tracking jp: 주소에 UTM 유지", "utm_source=instagram" in (page.evaluate("location.search") or ""), page.evaluate("location.search"))
     page.evaluate("""() => { window.__navBlock = (e) => { const a = e.target && e.target.closest ? e.target.closest('a.card-link') : null; if (a) e.preventDefault(); }; document.addEventListener('click', window.__navBlock, true); }""")
     page.locator('#products .card[data-store="amazon"] a.card-link').first.click(); page.wait_for_timeout(200)
     ev = [e["params"] for e in _ga_events() if e["name"] == "affiliate_click"]

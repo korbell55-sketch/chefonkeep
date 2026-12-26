@@ -207,7 +207,8 @@ def test_static_files():
     jp_html = open(os.path.join(ROOT, "jp", "index.html"), encoding="utf-8").read()
     check("track.js: GA4 측정 ID G-MF7DFGFS0F", GA_ID in track)
     check("track.js: affiliate_click + 필수 파라미터 6종", all(k in track for k in ["affiliate_click", "item_name", "category", "network", "language", "device_type", "page_path"]))
-    check("track.js: page_view + utm_source/medium/campaign", all(k in track for k in ["page_view", "utm_source", "utm_medium", "utm_campaign"]))
+    check("track.js: utm_landing + utm_source/medium/campaign", all(k in track for k in ["utm_landing", "utm_source", "utm_medium", "utm_campaign"]))
+    check("track.js: 수동 page_view 이벤트를 보내지 않음(향상된 측정과 중복 집계 방지)", "gtag('event', 'page_view'" not in track)
     check("track.js: network 매핑(aliexpress/temu/toss_shop/gmarket/amazon_jp)", all(k in track for k in ["aliexpress", "temu", "toss_shop", "gmarket", "amazon_jp"]))
     check("track.js: innerHTML 미사용", "innerHTML" not in track)
     check("index.html: track.js 로드(app.js보다 먼저)", 'src="./assets/track.js" defer' in html and html.index("track.js") < html.index("app.js"))
@@ -787,13 +788,15 @@ def test_tracking(browser):
     check("추적: gtag.js 요청(googletagmanager · G-MF7DFGFS0F)", any("googletagmanager.com/gtag/js" in u and GA_ID in u for u in tracking), tracking)
     all_ev = ga_events(page)
     check("추적: config 명령에 측정 ID", any(e["cmd"] == "config" and e["name"] == GA_ID for e in all_ev), all_ev[:2])
-    pvs = [e for e in all_ev if e["cmd"] == "event" and e["name"] == "page_view"]
-    check("추적: page_view 이벤트 1건", len(pvs) == 1, all_ev)
-    pv = pvs[0]["params"] if pvs else {}
-    check("추적: page_view utm_source=instagram · utm_medium=bio · utm_campaign=launch",
+    check("추적: 수동 page_view 없음 (GA4 향상된 측정 페이지 로드 1회에 맡김)", not any(e["cmd"] == "event" and e["name"] == "page_view" for e in all_ev), all_ev)
+    utms = [e for e in all_ev if e["cmd"] == "event" and e["name"] == "utm_landing"]
+    check("추적: utm_landing 이벤트 1건", len(utms) == 1, all_ev)
+    pv = utms[0]["params"] if utms else {}
+    check("추적: utm_source=instagram · utm_medium=bio · utm_campaign=launch",
           pv.get("utm_source") == "instagram" and pv.get("utm_medium") == "bio" and pv.get("utm_campaign") == "launch", pv)
-    check("추적: page_view language=ko · device_type=desktop", pv.get("language") == "ko" and pv.get("device_type") == "desktop", pv)
-    check("추적: page_view page_location에 원래 UTM URL 유지", "utm_source=instagram" in (pv.get("page_location") or ""), pv.get("page_location"))
+    check("추적: utm_landing language=ko · device_type=desktop", pv.get("language") == "ko" and pv.get("device_type") == "desktop", pv)
+    check("추적: utm_landing page_location에 원래 UTM URL", "utm_source=instagram" in (pv.get("page_location") or ""), pv.get("page_location"))
+    check("추적: app.js가 주소를 다시 쓴 뒤에도 UTM 유지", "utm_source=instagram" in (page.evaluate("location.search") or ""), page.evaluate("location.search"))
 
     click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
     a, n = last_affiliate_event(page)
@@ -801,7 +804,7 @@ def test_tracking(browser):
     check("추적: item_name=계란 · category=fresh", a.get("item_name") == "계란" and a.get("category") == "fresh", a)
     check("추적: network=toss_shop", a.get("network") == "toss_shop", a)
     check("추적: language=ko · device_type=desktop", a.get("language") == "ko" and a.get("device_type") == "desktop", a)
-    check("추적: page_path 기록", a.get("page_path") in ("/", "/index.html"), a.get("page_path"))
+    check("추적: page_path는 경로만 기록", a.get("page_path") in ("/", "/index.html"), a.get("page_path"))
     check("추적: link_url=계란 제휴 링크", a.get("link_url") == "https://toss.shopping/_m/vOjnOkpk", a.get("link_url"))
 
     # 판매처별 network 매핑: G마켓 · 알리 · 테무
@@ -811,20 +814,18 @@ def test_tracking(browser):
         click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
         a, n = last_affiliate_event(page)
         check(f"추적: '{kw}' 클릭 → network={expected}", a.get("network") == expected and a.get("item_name") == kw, a)
-    check("추적: 클릭 후 page_path에 검색어 기록", "q=" in (a.get("page_path") or ""), a.get("page_path"))
+    check("추적: 검색 중에도 UTM 유지(?q=…&utm_source=…)", "q=" in page.evaluate("location.search") and "utm_source=instagram" in page.evaluate("location.search"), page.evaluate("location.search"))
     check("추적(데스크톱): 추적 외 외부 요청 0", len(external) == 0, external[:3])
     check("추적(데스크톱): 콘솔 에러 0", len(errors) == 0, errors[:3])
     ctx.close()
 
-    # (b) UTM 없는 직접 방문 → (direct)/(none)/(not set)
+    # (b) UTM 없는 직접 방문 → utm_landing 미전송
     ctx, page, errors, external = new_page(browser, viewport=(1280, 800))
     page.goto(BASE + "/", wait_until="load")
     wait_cards_loaded(page)
     page.wait_for_timeout(200)
-    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
-    pv = pvs[0]["params"] if pvs else {}
-    check("추적: UTM 없는 방문 → (direct)/(none)/(not set)",
-          pv.get("utm_source") == "(direct)" and pv.get("utm_medium") == "(none)" and pv.get("utm_campaign") == "(not set)", pv)
+    events = [e for e in ga_events(page) if e["cmd"] == "event"]
+    check("추적: UTM 없는 방문 → utm_landing 미전송", not any(e["name"] == "utm_landing" for e in events), events)
     ctx.close()
 
     # (c) 모바일(390×844) → device_type=mobile
@@ -832,9 +833,9 @@ def test_tracking(browser):
     page.goto(BASE + "/?utm_source=tiktok&utm_medium=bio", wait_until="load")
     wait_cards_loaded(page)
     page.wait_for_timeout(200)
-    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
+    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "utm_landing"]
     pv = pvs[0]["params"] if pvs else {}
-    check("추적(모바일): page_view device_type=mobile · utm_source=tiktok", pv.get("device_type") == "mobile" and pv.get("utm_source") == "tiktok", pv)
+    check("추적(모바일): utm_landing device_type=mobile · utm_source=tiktok", pv.get("device_type") == "mobile" and pv.get("utm_source") == "tiktok", pv)
     click_affiliate_no_nav(page, page.locator("#products .card a.card-link").first)
     a, n = last_affiliate_event(page)
     check("추적(모바일): affiliate_click device_type=mobile", n == 1 and a.get("device_type") == "mobile" and a.get("network") == "toss_shop", a)
@@ -846,9 +847,9 @@ def test_tracking(browser):
     page.goto(BASE + "/jp/index.html?utm_source=instagram&utm_medium=bio", wait_until="load")
     _wait_fn(page, "document.getElementById('resultSummary').textContent !== '商品を読み込んでいます…'")
     page.wait_for_timeout(200)
-    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "page_view"]
+    pvs = [e for e in ga_events(page) if e["cmd"] == "event" and e["name"] == "utm_landing"]
     pv = pvs[0]["params"] if pvs else {}
-    check("추적(jp): page_view language=ja · utm_source=instagram", pv.get("language") == "ja" and pv.get("utm_source") == "instagram", pv)
+    check("추적(jp): utm_landing language=ja · utm_source=instagram", pv.get("language") == "ja" and pv.get("utm_source") == "instagram", pv)
     click_affiliate_no_nav(page, page.locator('#products .card[data-store="amazon"] a.card-link').first)
     a, n = last_affiliate_event(page)
     check("추적(jp): Amazon 카드 클릭 → network=amazon_jp · language=ja", a.get("network") == "amazon_jp" and a.get("language") == "ja" and a.get("category") in ("fresh", "pantry", "kitchen"), a)

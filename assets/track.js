@@ -1,7 +1,8 @@
 /* 쉐프온킵 (ChefOnKeep) 유입·클릭 추적 — 자체 호스팅 스크립트 (assets/track.js)
  *  - Google Analytics 4 (gtag.js) 측정 ID: G-MF7DFGFS0F
  *    (속성: 쉐프온킵 (ChefOnKeep) / 데이터 스트림: 쉐프온킵 웹 (ChefOnKeep Web))
- *  - 페이지 뷰: 유입 소스(utm_source · utm_medium · utm_campaign)와 함께 전송
+ *  - 페이지 뷰: GA4 향상된 측정의 page_view가 보내지며(값은 1회), UTM이 있으면 utm_landing 이벤트로
+ *    utm_source · utm_medium · utm_campaign 도 남깁니다. (app.js가 주소를 다시 쓸 때 UTM을 유지)
  *  - 제휴 링크 클릭: affiliate_click 이벤트
  *    (item_name · category · network · language · device_type · page_path)
  *  - index.html(한국어)과 jp/index.html(일본어)이 같은 파일을 불러 쓰며,
@@ -80,17 +81,21 @@
   window.gtag('js', new Date());
   window.gtag('config', GA_MEASUREMENT_ID, { send_page_view: false });
 
-  /* 1) 페이지 뷰 + 유입 소스 */
+  /* 1) 유입 소스(UTM)가 있으면 utm_landing 이벤트로 남깁니다.
+     페이지 뷰 자체는 GA4 향상된 측정의 페이지 로드 page_view가 한 번 보내며,
+     app.js가 주소를 다시 쓸 때 UTM을 유지하므로 그 page_view의 page_location에도 UTM이 실립니다.
+     (여기서 별도 page_view를 또 보내면 페이지 뷰가 두 번 집계됩니다.) */
   const utm = parseUtm(INITIAL_SEARCH);
-  window.gtag('event', 'page_view', {
-    page_location: LANDING_HREF,
-    page_title: document.title,
-    language: LANG,
-    device_type: deviceType(),
-    utm_source: utm.source || '(direct)',
-    utm_medium: utm.medium || '(none)',
-    utm_campaign: utm.campaign || '(not set)'
-  });
+  if (utm.source || utm.medium || utm.campaign) {
+    window.gtag('event', 'utm_landing', {
+      page_location: LANDING_HREF,
+      language: LANG,
+      device_type: deviceType(),
+      utm_source: utm.source || '(direct)',
+      utm_medium: utm.medium || '(none)',
+      utm_campaign: utm.campaign || '(not set)'
+    });
+  }
 
   /* 2) 제휴 링크 클릭 → affiliate_click */
   document.addEventListener('click', (event) => {
@@ -111,7 +116,7 @@
       network: networkFor(store, href),
       language: LANG,
       device_type: deviceType(),
-      page_path: location.pathname + location.search,
+      page_path: location.pathname,
       link_url: href,
       link_source: (card && card.dataset.linkSource) || ''
     });

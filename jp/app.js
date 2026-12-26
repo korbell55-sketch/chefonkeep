@@ -94,12 +94,21 @@
     if (link.getAttribute('href') !== href) link.setAttribute('href', href);
   }
 
+  /* 流入表示（UTM など）は URL から消さずに残します — GA4(assets/track.js)が流入経路を読み、
+     共有・再読み込みの後も流入が残るように。 */
+  const KEEP_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'fbclid'];
+
   function updateUrl() {
     updateCanonical();
     try {
       const params = new URLSearchParams();
       if (state.q) params.set('q', state.q);
       if (state.cat !== 'all') params.set('cat', state.cat);
+      const current = new URLSearchParams(location.search);
+      KEEP_PARAMS.forEach((key) => {
+        const value = current.get(key);
+        if (value) params.set(key, value);
+      });
       const qs = params.toString();
       const next = location.pathname + (qs ? `?${qs}` : '') + location.hash;
       history.replaceState(null, '', next);

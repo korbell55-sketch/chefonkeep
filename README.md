@@ -156,8 +156,9 @@ python3 work/chefonkeep/e2e_test.py
 ## 2026-12-26 업데이트 — GA4 유입·클릭 추적 (`assets/track.js`)
 
 - **GA4**: 속성 `쉐프온킵 (ChefOnKeep)` · 웹 스트림 `쉐프온킵 웹 (ChefOnKeep Web)` (`https://korbell55-sketch.github.io/chefonkeep/`) · 측정 ID **`G-MF7DFGFS0F`**.
-- `assets/track.js`(자체 호스팅): gtag.js를 불러 페이지 뷰(`page_view`)와 유입 소스(`utm_source`·`utm_medium`·`utm_campaign`)를 보내고, 제휴 링크(`a.card-link`)를 누르면 **`affiliate_click`** 이벤트를 보냅니다 — `item_name`, `item_id`, `category`(fresh/pantry/kitchen), `network`(aliexpress·temu·toss_shop·gmarket·amazon_jp), `language`(ko/ja), `device_type`(mobile/desktop), `page_path`, `link_url`, `link_source`.
+- `assets/track.js`(자체 호스팅): gtag.js를 불러 GA4를 켜고, 유입 UTM이 있으면 **`utm_landing`** 이벤트(`utm_source`·`utm_medium`·`utm_campaign`·`language`·`device_type`·`page_location`)를 보냅니다. 제휴 링크(`a.card-link`)를 누르면 **`affiliate_click`** 이벤트를 보냅니다 — `item_name`, `item_id`, `category`(fresh/pantry/kitchen), `network`(aliexpress·temu·toss_shop·gmarket·amazon_jp), `language`(ko/ja), `device_type`(mobile/desktop), `page_path`, `link_url`, `link_source`.
+- **페이지 뷰는 1회만**: GA4 향상된 측정의 페이지 로드 `page_view`가 보내고, `app.js`가 주소를 다시 쓸 때 UTM 파라미터(`utm_source`·`utm_medium`·`utm_campaign`·`utm_term`·`utm_content`·`utm_id`·`gclid`·`fbclid`)를 유지하므로 그 `page_view`의 `page_location`에 UTM이 실립니다. (`track.js`는 수동 `page_view`를 보내지 않습니다.) GA4 스트림의 향상된 측정에서 "브라우저 방문 기록 이벤트를 토대로 한 페이지 변경사항"은 꺼 두었습니다(검색어 입력마다 `page_view`가 생기지 않게).
 - `index.html`·`jp/index.html`: `<script src="…/assets/track.js" defer>`를 `app.js`보다 먼저 추가, CSP에 `script-src https://www.googletagmanager.com`, `connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com`, `img-src https://*.google-analytics.com https://www.googletagmanager.com` 허용.
 - 한·일 개인정보처리방침 6항에 《쉐프온킵》 웹페이지의 Google Analytics(GA4) 방문 통계·쿠키(`_ga`) 사용 고지와 거부 방법을 추가.
 - 유입 링크 예: `https://korbell55-sketch.github.io/chefonkeep/?utm_source=instagram&utm_medium=bio`, `…?utm_source=tiktok&utm_medium=bio` (인스타 `@dohyeon2272`·틱톡 `@radeon20` 프로필 소개란에 등록).
-- `e2e_test.py` → **279 PASS / 0 FAIL** (추적 27건 추가, GA 요청은 스텁으로 대체), `e2e_jp_test.py` → **44 PASS / 0 FAIL**.
+- `e2e_test.py` → **282 PASS / 0 FAIL** (추적 30건 추가, GA 요청은 스텁으로 대체), `e2e_jp_test.py` → **45 PASS / 0 FAIL**. 배포 후 `live_tracking_check.py`로 실사이트에서 gtag.js 로드·`/g/collect` 전송(204) 확인.
