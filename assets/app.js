@@ -31,6 +31,107 @@
 
   const els = {};
 
+  /* ---------- Motion helpers (Transitions.dev · UI/UX Pro Max 원칙) ----------
+   * - 숫자 카운터: 0.38s easeOutCubic, 끝 프레임에서는 정확히 목표값으로 스냅
+   * - 첫 렌더(로딩)는 애니메이션 없이 즉시 표시
+   * - prefers-reduced-motion: reduce 이면 즉시 전환 (움직임 최소화 존중) */
+  const COUNT_DURATION_MS = 380;
+  const REDUCED_MOTION = (typeof window.matchMedia === 'function')
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function prefersReducedMotion() {
+    return !!(REDUCED_MOTION && REDUCED_MOTION.matches);
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  const counters = {
+    shown: {},   /* key -> 현재 화면에 표시 중인 숫자 */
+    from: {},
+    to: {},
+    nodes: {},   /* key -> 숫자를 담는 엘리먼트 */
+    raf: 0,
+    start: 0
+  };
+  const summaryNodes = { pre: null, num: null, post: null };
+
+  function paintCounter(key, value) {
+    const el = counters.nodes[key];
+    if (el) el.textContent = String(value);
+  }
+
+  function bump(el) {
+    if (!el) return;
+    el.classList.remove('is-bump');
+    void el.offsetWidth; /* 리플로우로 애니메이션 재시작 */
+    el.classList.add('is-bump');
+  }
+
+  function startCounterLoop() {
+    if (counters.raf) return;
+    const step = (now) => {
+      if (!counters.start) counters.start = now;
+      const t = Math.min(1, (now - counters.start) / COUNT_DURATION_MS);
+      const eased = easeOutCubic(t);
+      let moving = false;
+      Object.keys(counters.to).forEach((key) => {
+        const from = counters.from[key];
+        const to = counters.to[key];
+        if (from === to) return;
+        if (t >= 1) {
+          counters.shown[key] = to;
+          paintCounter(key, to);
+        } else {
+          /* 종료 프레임 전에는 목표값에 먼저 닿지 않도록 반올림 방향을 고정
+             (요약과 탭 개수가 항상 같은 프레임에 최종값에 도달하게 합니다) */
+          const raw = from + (to - from) * eased;
+          const value = to > from ? Math.min(to - 1, Math.floor(raw)) : Math.max(to + 1, Math.ceil(raw));
+          counters.shown[key] = value;
+          paintCounter(key, value);
+          moving = true;
+        }
+      });
+      if (t >= 1 || !moving) {
+        counters.raf = 0;
+        counters.start = 0;
+        return;
+      }
+      counters.raf = requestAnimationFrame(step);
+    };
+    counters.raf = requestAnimationFrame(step);
+  }
+
+  function setCount(key, target, el) {
+    if (el) counters.nodes[key] = el;
+    const prev = counters.shown[key];
+    const first = prev === undefined;
+    if (first || prefersReducedMotion() || prev === target) {
+      counters.shown[key] = target;
+      counters.from[key] = target;
+      counters.to[key] = target;
+      paintCounter(key, target);
+      if (!first && prev !== target) bump(el);
+      return;
+    }
+    counters.from[key] = prev;
+    counters.to[key] = target;
+    counters.start = 0; /* 새 전환은 시간을 처음부터 다시 셉니다 */
+    bump(el);
+    startCounterLoop();
+  }
+
+  function ensureSummaryNodes() {
+    if (summaryNodes.num) return;
+    summaryNodes.pre = document.createTextNode('');
+    summaryNodes.num = document.createElement('span');
+    summaryNodes.num.className = 'num';
+    summaryNodes.post = document.createTextNode('');
+    els.summary.replaceChildren(summaryNodes.pre, summaryNodes.num, summaryNodes.post);
+  }
+
   function normalize(value) {
     return String(value == null ? '' : value).toLowerCase().replace(/\s+/g, ' ').trim();
   }
@@ -201,28 +302,53 @@
       const cat = btn.dataset.cat;
       const count = cat === 'all' ? pool.length : pool.filter((p) => p.category === cat).length;
       const countEl = btn.querySelector('.tab-count');
-      if (countEl) countEl.textContent = String(count);
+      if (countEl) setCount(`tab:${cat}`, count, countEl);
       const active = cat === state.cat;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
 
-  function summaryText(count) {
+  /* 결과 요약 — 숫자 부분만 카운터 스팬으로 분리해 부드럽게 전환합니다. */
+  function summaryParts(count) {
     const catLabel = CAT_LABELS[state.cat] || CAT_LABELS.all;
+    const n = String(count);
     if (state.q) {
-      return state.cat === 'all'
-        ? `‘${state.q}’ 검색 결과 ${count}개`
-        : `${catLabel} · ‘${state.q}’ 검색 결과 ${count}개`;
+      const head = state.cat === 'all'
+        ? `‘${state.q}’ 검색 결과 `
+        : `${catLabel} · ‘${state.q}’ 검색 결과 `;
+      return [head, n, '개'];
     }
-    return state.cat === 'all' ? `전체 상품 ${count}개` : `${catLabel} ${count}개`;
+    return state.cat === 'all' ? ['전체 상품 ', n, '개'] : [`${catLabel} `, n, '개'];
   }
+
+  function summaryText(count) {
+    return summaryParts(count).join('');
+  }
+
+  function renderSummary(count) {
+    ensureSummaryNodes();
+    const parts = summaryParts(count);
+    summaryNodes.pre.nodeValue = parts[0];
+    summaryNodes.post.nodeValue = parts[2];
+    setCount('summary', count, summaryNodes.num);
+  }
+
+  let lastSignature = null;
+  let forceCardEntrance = false;
 
   function render() {
     const visible = visibleProducts();
-    renderTabs();
+    const signature = visible.map((p) => p.id).join('|');
+    const animateCards = forceCardEntrance || signature !== lastSignature;
+    forceCardEntrance = false;
+    lastSignature = signature;
 
-    els.summary.textContent = summaryText(visible.length);
+    renderTabs();
+    renderSummary(visible.length);
+
+    /* 목록이 실제로 바뀐 렌더(로딩·탭·검색)에서만 카드 스태거 진입 — 같은 목록 재렌더 시 깜빡임 방지 */
+    els.grid.classList.toggle('no-enter', !animateCards);
     els.grid.replaceChildren(...visible.map(buildCard));
 
     const empty = visible.length === 0;
@@ -250,6 +376,7 @@
 
   function setCategory(cat) {
     state.cat = CATS.includes(cat) ? cat : 'all';
+    forceCardEntrance = true; /* 탭 전환은 결과가 같아도 카드가 다시 들어오는 느낌으로 */
     render();
   }
 
@@ -282,6 +409,7 @@
         state.cat = 'all';
         state.q = '';
         els.input.value = '';
+        forceCardEntrance = true;
         render();
         els.input.focus();
       });
@@ -313,6 +441,7 @@
 
   async function init() {
     els.input = document.getElementById('searchInput');
+    /* 상품 데이터를 불러오기 전까지는 요약 문구를 그대로 둡니다(로딩 표시). */
     els.clear = document.getElementById('searchClear');
     els.summary = document.getElementById('resultSummary');
     els.grid = document.getElementById('products');

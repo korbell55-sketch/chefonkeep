@@ -32,6 +32,107 @@
 
   const els = {};
 
+  /* ---------- Motion helpers (Transitions.dev · UI/UX Pro Max 原則) ----------
+   * - 数字カウンター: 0.38s easeOutCubic、最終フレームで正確に目標値へ
+   * - 最初の描画（ロード）はアニメーションなしで即時表示
+   * - prefers-reduced-motion: reduce なら即時切替 */
+  const COUNT_DURATION_MS = 380;
+  const REDUCED_MOTION = (typeof window.matchMedia === 'function')
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+
+  function prefersReducedMotion() {
+    return !!(REDUCED_MOTION && REDUCED_MOTION.matches);
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  const counters = {
+    shown: {},
+    from: {},
+    to: {},
+    nodes: {},
+    raf: 0,
+    start: 0
+  };
+  const summaryNodes = { pre: null, num: null, post: null };
+
+  function paintCounter(key, value) {
+    const el = counters.nodes[key];
+    if (el) el.textContent = String(value);
+  }
+
+  function bump(el) {
+    if (!el) return;
+    el.classList.remove('is-bump');
+    void el.offsetWidth;
+    el.classList.add('is-bump');
+  }
+
+  function startCounterLoop() {
+    if (counters.raf) return;
+    const step = (now) => {
+      if (!counters.start) counters.start = now;
+      const t = Math.min(1, (now - counters.start) / COUNT_DURATION_MS);
+      const eased = easeOutCubic(t);
+      let moving = false;
+      Object.keys(counters.to).forEach((key) => {
+        const from = counters.from[key];
+        const to = counters.to[key];
+        if (from === to) return;
+        if (t >= 1) {
+          counters.shown[key] = to;
+          paintCounter(key, to);
+        } else {
+          /* 最終フレームまでに目標値へ先に触れないよう丸め方向を固定
+             （サマリーとタブ件数が常に同じフレームで最終値に届きます） */
+          const raw = from + (to - from) * eased;
+          const value = to > from ? Math.min(to - 1, Math.floor(raw)) : Math.max(to + 1, Math.ceil(raw));
+          counters.shown[key] = value;
+          paintCounter(key, value);
+          moving = true;
+        }
+      });
+      if (t >= 1 || !moving) {
+        counters.raf = 0;
+        counters.start = 0;
+        return;
+      }
+      counters.raf = requestAnimationFrame(step);
+    };
+    counters.raf = requestAnimationFrame(step);
+  }
+
+  function setCount(key, target, el) {
+    if (el) counters.nodes[key] = el;
+    const prev = counters.shown[key];
+    const first = prev === undefined;
+    if (first || prefersReducedMotion() || prev === target) {
+      counters.shown[key] = target;
+      counters.from[key] = target;
+      counters.to[key] = target;
+      paintCounter(key, target);
+      if (!first && prev !== target) bump(el);
+      return;
+    }
+    counters.from[key] = prev;
+    counters.to[key] = target;
+    counters.start = 0;
+    bump(el);
+    startCounterLoop();
+  }
+
+  function ensureSummaryNodes() {
+    if (summaryNodes.num) return;
+    summaryNodes.pre = document.createTextNode('');
+    summaryNodes.num = document.createElement('span');
+    summaryNodes.num.className = 'num';
+    summaryNodes.post = document.createTextNode('');
+    els.summary.replaceChildren(summaryNodes.pre, summaryNodes.num, summaryNodes.post);
+  }
+
   function normalize(value) {
     return String(value == null ? '' : value).toLowerCase().replace(/\s+/g, ' ').trim();
   }
@@ -202,28 +303,53 @@
       const cat = btn.dataset.cat;
       const count = cat === 'all' ? pool.length : pool.filter((p) => p.category === cat).length;
       const countEl = btn.querySelector('.tab-count');
-      if (countEl) countEl.textContent = String(count);
+      if (countEl) setCount(`tab:${cat}`, count, countEl);
       const active = cat === state.cat;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
 
-  function summaryText(count) {
+  /* 結果サマリー — 数字部分だけカウンター用スパンに分けて滑らかに切り替えます。 */
+  function summaryParts(count) {
     const catLabel = CAT_LABELS[state.cat] || CAT_LABELS.all;
+    const n = String(count);
     if (state.q) {
-      return state.cat === 'all'
-        ? `「${state.q}」の検索結果 ${count}件`
-        : `${catLabel} · 「${state.q}」の検索結果 ${count}件`;
+      const head = state.cat === 'all'
+        ? `「${state.q}」の検索結果 `
+        : `${catLabel} · 「${state.q}」の検索結果 `;
+      return [head, n, '件'];
     }
-    return state.cat === 'all' ? `全商品 ${count}点` : `${catLabel} ${count}点`;
+    return state.cat === 'all' ? ['全商品 ', n, '点'] : [`${catLabel} `, n, '点'];
   }
+
+  function summaryText(count) {
+    return summaryParts(count).join('');
+  }
+
+  function renderSummary(count) {
+    ensureSummaryNodes();
+    const parts = summaryParts(count);
+    summaryNodes.pre.nodeValue = parts[0];
+    summaryNodes.post.nodeValue = parts[2];
+    setCount('summary', count, summaryNodes.num);
+  }
+
+  let lastSignature = null;
+  let forceCardEntrance = false;
 
   function render() {
     const visible = visibleProducts();
-    renderTabs();
+    const signature = visible.map((p) => p.id).join('|');
+    const animateCards = forceCardEntrance || signature !== lastSignature;
+    forceCardEntrance = false;
+    lastSignature = signature;
 
-    els.summary.textContent = summaryText(visible.length);
+    renderTabs();
+    renderSummary(visible.length);
+
+    /* リストが実際に変わった描画（ロード・タブ・検索）だけカードをスタッガー表示 */
+    els.grid.classList.toggle('no-enter', !animateCards);
     els.grid.replaceChildren(...visible.map(buildCard));
 
     const empty = visible.length === 0;
@@ -251,6 +377,7 @@
 
   function setCategory(cat) {
     state.cat = CATS.includes(cat) ? cat : 'all';
+    forceCardEntrance = true; /* タブ切替は結果が同じでもカードを再表示する演出に */
     render();
   }
 
@@ -283,6 +410,7 @@
         state.cat = 'all';
         state.q = '';
         els.input.value = '';
+        forceCardEntrance = true;
         render();
         els.input.focus();
       });

@@ -91,7 +91,7 @@ def attach(ctx, errors, external):
     ctx.route("**/*", route_handler)
 
 
-def new_page(browser, viewport=None, is_mobile=False, dsf=1, links_stub=None, products_stub=None, links_status=200, products_status=200):
+def new_page(browser, viewport=None, is_mobile=False, dsf=1, links_stub=None, products_stub=None, links_status=200, products_status=200, reduced_motion=None):
     global tracking
     tracking = []
     kw = {}
@@ -99,6 +99,8 @@ def new_page(browser, viewport=None, is_mobile=False, dsf=1, links_stub=None, pr
         kw["viewport"] = {"width": viewport[0], "height": viewport[1]}
     if is_mobile:
         kw.update({"device_scale_factor": dsf, "is_mobile": True, "has_touch": True})
+    if reduced_motion:
+        kw["reduced_motion"] = reduced_motion
     ctx = browser.new_context(**kw)
     errors, external = [], []
     attach(ctx, errors, external)
@@ -861,6 +863,139 @@ def test_tracking(browser):
     ctx.close()
 
 
+def test_motion(browser):
+    print("\n== 8. UI 모션 · 카운터 전환 · 마이크로 인터랙션 · reduced-motion ==")
+    ctx, page, errors, external = new_page(browser, viewport=(1440, 900))
+    page.goto(BASE + "/", wait_until="load")
+    wait_cards_loaded(page)
+
+    # 초기 로드: 요약·탭 카운트는 로딩 중 즉시 최종값 (로딩 카운트업으로 기다리게 하지 않음)
+    check("모션: 초기 요약은 애니메이션 없이 즉시 '전체 상품 28개'", norm(page.inner_text("#resultSummary")) == "전체 상품 28개", page.inner_text("#resultSummary"))
+    check("모션: 초기 탭 개수 즉시 28/10/10/8", tab_texts(page) == ["전체 28", "🥬 신선·냉장 10", "🥜 가공·견과·간식 10", "🍽️ 주방·밀폐용기 8"], tab_texts(page))
+
+    # 카드 스태거 진입 (cardIn + 인덱스별 지연)
+    anim = page.evaluate("""() => {
+      const cards = Array.from(document.querySelectorAll('#products .card'));
+      const cs = (el) => getComputedStyle(el);
+      return {
+        name: cs(cards[0]).animationName,
+        duration: cs(cards[0]).animationDuration,
+        delays: cards.slice(0, 5).map(c => cs(c).animationDelay),
+        easing: cs(cards[0]).animationTimingFunction
+      };
+    }""")
+    check("모션: 카드 진입 애니메이션 cardIn", anim["name"] == "cardIn", anim)
+    check("모션: 카드 진입 스태거 지연이 순차 증가", len(set(anim["delays"])) == 5 and anim["delays"][0] == "0s", anim["delays"])
+    check("모션: 카드 진입 시간 0.42s · 감속 곡선", anim["duration"] == "0.42s" and "cubic-bezier" in anim["easing"], anim)
+
+    # 검색어 입력으로 결과 수가 바뀔 때 숫자 카운터가 중간값을 거쳐 전환 (탭 개수 + 결과 요약)
+    res = page.evaluate("""() => new Promise(resolve => {
+      const input = document.getElementById('searchInput');
+      const freshCount = document.querySelector('.tab[data-cat="fresh"] .tab-count');
+      const numEl = document.querySelector('#resultSummary .num');
+      const counts = [], sums = [];
+      const start = performance.now();
+      input.value = '두부';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      const tick = () => {
+        counts.push(freshCount.textContent);
+        sums.push(numEl ? numEl.textContent : '');
+        if (performance.now() - start < 700) requestAnimationFrame(tick);
+        else resolve({counts, sums, finalCount: freshCount.textContent, finalNum: numEl ? numEl.textContent : '', summary: document.getElementById('resultSummary').textContent,
+                      bump: freshCount.classList.contains('is-bump'), gridNoEnter: document.getElementById('products').classList.contains('no-enter')});
+      };
+      requestAnimationFrame(tick);
+    })""")
+    c_nums = [int(s) for s in res["counts"] if s.isdigit()]
+    s_nums = [int(s) for s in res["sums"] if s.isdigit()]
+    check("모션: 탭 개수 카운터 10 → 1 중간값 경유", len(set(c_nums)) >= 3 and c_nums[0] == 10 and res["finalCount"] == "1", sorted(set(c_nums), reverse=True))
+    check("모션: 결과 요약 숫자 카운터 28 → 1 중간값 경유", len(set(s_nums)) >= 3 and s_nums[0] == 28 and res["finalNum"] == "1", sorted(set(s_nums), reverse=True))
+    check("모션: 카운터 전환 중 is-bump 팝 클래스", res["bump"] is True, res["bump"])
+    check("모션: 최종 요약 '‘두부’ 검색 결과 1개'", norm(res["summary"]) == "‘두부’ 검색 결과 1개", res["summary"])
+    check("모션: 목록이 바뀐 렌더는 스태거 진입(no-enter 없음)", res["gridNoEnter"] is False, res["gridNoEnter"])
+
+    # 전환 직후 새 카드도 cardIn 스태거
+    delay2 = page.evaluate("Array.from(document.querySelectorAll('#products .card')).slice(0, 3).map(c => getComputedStyle(c).animationName + '|' + getComputedStyle(c).animationDelay)")
+    check("모션: 검색으로 바뀐 카드도 cardIn 적용", delay2[0].startswith("cardIn"), delay2)
+
+    # 검색어로 목록이 그대로면 재진입 애니메이션 없음(깜빡임 방지)
+    page.evaluate("() => { const i = document.getElementById('searchInput'); i.value = '  두부  '; i.dispatchEvent(new Event('input', {bubbles: true})); }")
+    wait_summary(page, "‘두부’ 검색 결과 1개")
+    noenter_same = page.evaluate("document.getElementById('products').classList.contains('no-enter')")
+    check("모션: 결과 목록이 같으면 재진입 애니메이션 생략(no-enter=true)", noenter_same is True, noenter_same)
+
+    # 카테고리 탭 전환: 스태거 진입 + 요약 숫자 전환 (탭 개수는 검색 풀 기준이라 그대로)
+    page.click('.tab[data-cat="fresh"]')
+    wait_summary(page, "🥬 신선·냉장 · ‘두부’ 검색 결과 1개")
+    check("모션: 탭 전환 후 카드 cardIn + 스태거 지연", page.evaluate("(() => { const c = document.querySelector('#products .card'); const s = getComputedStyle(c); return s.animationName === 'cardIn' && document.getElementById('products').classList.contains('no-enter') === false; })()"))
+    page.fill("#searchInput", "계란")
+    wait_summary(page, "🥬 신선·냉장 · ‘계란’ 검색 결과 1개")
+    page.wait_for_timeout(600)  # 카드 진입 애니메이션(cardIn) 종료 후 호버 측정
+
+    # 마이크로 인터랙션: 호버 시 떠오름(translateY + scale) · 누름 시 눌림(scale) — 스프링 곡선
+    trans = page.evaluate("(() => { const c = document.querySelector('#products .card'); const s = getComputedStyle(c); return {prop: s.transitionProperty, timing: s.transitionTimingFunction, dur: s.transitionDuration}; })()")
+    check("모션: 카드 transition에 transform + 스프링 곡선", "transform" in trans["prop"] and "cubic-bezier(0.34, 1.56, 0.64, 1)" in trans["timing"], trans)
+    card = page.locator("#products .card").first
+    card.hover()
+    page.wait_for_timeout(320)
+    hover_tf = card.evaluate("el => getComputedStyle(el).transform")
+    check("모션: 카드 호버 시 떠오름(translateY + scale)", hover_tf.startswith("matrix") and hover_tf != "none", hover_tf)
+    page.mouse.move(5, 5)
+    page.wait_for_timeout(320)
+    rest_tf = card.evaluate("el => getComputedStyle(el).transform")
+    check("모션: 호버 해제 시 제자리 복귀", rest_tf == "none", rest_tf)
+
+    link = page.locator("#products a.card-link").first
+    page.evaluate("""() => {
+      window.__navBlock = (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a.card-link') : null;
+        if (a) e.preventDefault();
+      };
+      document.addEventListener('click', window.__navBlock, true);
+    }""")
+    box = link.bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    page.wait_for_timeout(140)
+    active_tf = link.evaluate("el => getComputedStyle(el).transform")
+    page.mouse.up()
+    page.wait_for_timeout(60)
+    check("모션: 보러 가기 누름(active) 시 쫀득하게 축소", active_tf.startswith("matrix") and active_tf != "none", active_tf)
+
+    # 배지·가격 계층 시인성
+    vis = page.evaluate("""() => { const c = document.querySelector('#products .card');
+      const pv = c.querySelector('.price-value'); const b = c.querySelector('.badge'); const pn = c.querySelector('.price-note');
+      const ps = getComputedStyle(pv); const bs = getComputedStyle(b); const ns = getComputedStyle(pn);
+      return {priceSize: parseFloat(ps.fontSize), priceColor: ps.color, priceWeight: ps.fontWeight, badgeShadow: bs.boxShadow, badgeSize: parseFloat(bs.fontSize), noteColor: ns.color}; }""")
+    check("모션: 가격 가시성 — 1.02rem(16.32px) · 굵기 800 · 진한 잉크색", abs(vis["priceSize"] - 16.32) < 0.2 and vis["priceWeight"] == "800" and vis["priceColor"] == "rgb(30, 41, 59)", vis)
+    check("모션: 배지 시인성 — 0.72rem(11.52px) + 내부 링 그림자", abs(vis["badgeSize"] - 11.52) < 0.2 and vis["badgeShadow"] != "none", vis)
+
+    check("모션: 콘솔 에러 0", len(errors) == 0, errors[:3])
+    check("모션: 외부 요청 0", len(external) == 0, external[:3])
+    ctx.close()
+
+    # prefers-reduced-motion: reduce → 즉시 전환 · 카드 애니메이션 없음
+    ctx, page, errors, external = new_page(browser, viewport=(1440, 900), reduced_motion="reduce")
+    page.goto(BASE + "/", wait_until="load")
+    wait_cards_loaded(page)
+    rm_anim = page.evaluate("getComputedStyle(document.querySelector('#products .card')).animationName")
+    check("reduced-motion: 카드 진입 애니메이션 없음", rm_anim == "none", rm_anim)
+    res = page.evaluate("""() => new Promise(resolve => {
+      const input = document.getElementById('searchInput');
+      const freshCount = document.querySelector('.tab[data-cat="fresh"] .tab-count');
+      const numEl = document.querySelector('#resultSummary .num');
+      const seen = [];
+      input.value = '두부';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      requestAnimationFrame(() => { seen.push([freshCount.textContent, numEl.textContent]); resolve({seen, summary: document.getElementById('resultSummary').textContent, count: freshCount.textContent}); });
+    })""")
+    check("reduced-motion: 검색 직후 다음 프레임에 바로 최종 숫자로 전환", res["count"] == "1" and res["seen"] == [["1", "1"]], res)
+    check("reduced-motion: 요약 문구 즉시 최종값", norm(res["summary"]) == "‘두부’ 검색 결과 1개", res["summary"])
+    check("reduced-motion: 콘솔 에러 0", len(errors) == 0, errors[:3])
+    ctx.close()
+
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     os.makedirs(BROWSER_DIR, exist_ok=True)
@@ -873,6 +1008,7 @@ def main():
         test_responsive(browser)
         test_privacy(browser)
         test_tracking(browser)
+        test_motion(browser)
         browser.close()
     srv.shutdown()
 

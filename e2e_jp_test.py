@@ -125,12 +125,42 @@ with sync_playwright() as pw:
     page.fill("#searchInput", "存在しない食材xyz"); page.wait_for_timeout(400)
     check("no result → empty state 検索結果がありません visible", page.locator("#emptyState").is_visible() and "検索結果がありません" in page.inner_text("#emptyState"))
     page.click("#resetFilters"); page.wait_for_timeout(400)
+    page.wait_for_function("() => document.getElementById('resultSummary').textContent === '全商品 28点'", timeout=5000)
     check("reset → 28 cards again, summary 全商品 28点", page.locator("#products .card").count() == 28 and page.inner_text("#resultSummary").strip() == "全商品 28点")
     # tabs
-    page.locator('.tab[data-cat="kitchen"]').click(); page.wait_for_timeout(300)
+    page.locator('.tab[data-cat="kitchen"]').click()
+    page.wait_for_function("() => { const n = document.querySelector('#resultSummary .num'); return n && n.textContent === '8'; }", timeout=5000)
     check("kitchen tab → 8 cards + summary キッチン・保存容器 8点", page.locator("#products .card").count() == 8 and "8点" in page.inner_text("#resultSummary"), page.inner_text("#resultSummary"))
-    page.locator('.tab[data-cat="fresh"]').click(); page.wait_for_timeout(300)
+    page.locator('.tab[data-cat="fresh"]').click()
+    page.wait_for_function("() => { const n = document.querySelector('#resultSummary .num'); return n && n.textContent === '10'; }", timeout=5000)
     check("fresh tab → 10 cards", page.locator("#products .card").count() == 10)
+    # motion: カードのスタッガー入場 + 数字カウンターのアニメーション（中間値を観測）
+    anim = page.evaluate("""() => new Promise(resolve => {
+      document.querySelector('.tab[data-cat="all"]').click();
+      const input = document.getElementById('searchInput');
+      input.value = '存在しない食材xyz';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      setTimeout(() => {
+        const tab = document.querySelector('.tab[data-cat="all"]');
+        const countEl = tab.querySelector('.tab-count');
+        const numEl = document.querySelector('#resultSummary .num');
+        const counts = [], sums = [];
+        const start = performance.now();
+        document.getElementById('searchClear').click();
+        const tick = () => {
+          counts.push(countEl.textContent);
+          sums.push(numEl ? numEl.textContent : '');
+          if (performance.now() - start < 700) requestAnimationFrame(tick);
+          else resolve({counts, sums, finalCount: countEl.textContent, finalSummary: document.getElementById('resultSummary').textContent, anim: getComputedStyle(document.querySelector('#products .card')).animationName});
+        };
+        requestAnimationFrame(tick);
+      }, 500);
+    })""")
+    c_nums = [int(s) for s in anim["counts"] if s.isdigit()]
+    s_nums = [int(s) for s in anim["sums"] if s.isdigit()]
+    check("motion jp: タブ件数カウンターが中間値を経て 28 へ", len(set(c_nums)) >= 3 and anim["finalCount"] == "28" and c_nums[0] == 0, (sorted(set(c_nums))[:10], anim["finalCount"]))
+    check("motion jp: サマリー数字も 0 → 28 へカウントアップ", len(set(s_nums)) >= 3 and anim["finalSummary"] == "全商品 28点" and s_nums[0] == 0, (sorted(set(s_nums))[:10], anim["finalSummary"]))
+    check("motion jp: カード入場アニメーション cardIn", anim["anim"] == "cardIn", anim["anim"])
     page.screenshot(path=os.path.join(OUT, "chefonkeep-jp-desktop.png"), full_page=True)
 
     # footer/notice/contact

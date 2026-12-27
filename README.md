@@ -162,3 +162,32 @@ python3 work/chefonkeep/e2e_test.py
 - 한·일 개인정보처리방침 6항에 《쉐프온킵》 웹페이지의 Google Analytics(GA4) 방문 통계·쿠키(`_ga`) 사용 고지와 거부 방법을 추가.
 - 유입 링크 예: `https://korbell55-sketch.github.io/chefonkeep/?utm_source=instagram&utm_medium=bio`, `…?utm_source=tiktok&utm_medium=bio` (인스타 `@dohyeon2272`·틱톡 `@radeon20` 프로필 소개란에 등록).
 - `e2e_test.py` → **282 PASS / 0 FAIL** (추적 30건 추가, GA 요청은 스텁으로 대체), `e2e_jp_test.py` → **45 PASS / 0 FAIL**. 배포 후 `live_tracking_check.py`로 실사이트에서 gtag.js 로드·`/g/collect` 전송(204) 확인.
+
+## 2026-12-28 업데이트 — UI 미세 모션 + 자동 전수 검사 (`verify_all.py`)
+
+깃허브 트렌딩 실전 노하우(`Transitions.dev` · `OpenUI` · `UI/UX Pro Max` · `OpenCodeReview` 방식)를 한·일 사이트에 적용했습니다. 기존 기능(28종 제휴 링크·`track.js` GA4 `G-MF7DFGFS0F`·한·일 개인정보처리방침·제휴 고지)은 그대로이며, `e2e_test.py` **307 PASS / 0 FAIL**, `e2e_jp_test.py` **48 PASS / 0 FAIL**, `verify_all.py` **107 PASS / 0 FAIL**(로컬)로 확인했습니다.
+
+### 1) UI 미세 모션 (한·일 공통 — `assets/style.css` + `assets/app.js` · `jp/app.js`)
+- **부드러운 숫자 카운터 전환**: 카테고리 탭·검색으로 결과가 바뀔 때 결과 요약 숫자(`전체 상품 28개`의 `28`)와 탭 개수가 0.38초 `easeOutCubic`으로 세어지며 전환됩니다. 중간 프레임은 목표값에 먼저 닿지 않도록 반올림 방향을 고정해 요약과 탭 개수가 항상 같은 프레임에 최종값에 도달합니다. 첫 로딩(데이터 첫 렌더)은 애니메이션 없이 즉시 최종값을 표시하고, 전환 중에는 `.is-bump` 팝(`@keyframes countPop`)이 붙습니다.
+- **카드 스태거 진입**: 목록이 실제로 바뀐 렌더(로딩·탭 전환·검색)에서만 카드가 `cardIn`(0.42초 감속·`translateY(12px)→0`)으로 26ms 간격 스태거 등장(`.card:nth-child(1..12)`, 13번째부터 동일 지연). 같은 목록을 다시 그리는 렌더는 `.product-grid.no-enter`로 재진입 애니메이션을 생략해 깜빡임을 막습니다. 크기(`scale`)는 바꾸지 않아 터치 영역·레이아웃에 영향 없습니다.
+- **터치/호버 마이크로 인터랙션**: 스프링 곡선 `--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)`으로 카드 호버 시 `translateY(-4px) scale(1.012)` + 그림자 상승 + 이모지 살짝 기울며 확대, 카드 누름(`:active`) 시 `scale(0.985)`로 쫀득하게 눌림. `[보러 가기 ↗]` 버튼은 호버 시 살짝 떠오르고 화살표가 ↗ 대각선으로 미끄러지며, 누르면 `scale(0.97)`로 눌립니다. 터치 기기(`@media (hover: none)`)는 호버 없이 누름 순간 축소 피드백만 사용합니다.
+- **배지·가격 계층 시인성**: 가격 `.price-value`를 1.02rem·굵기 800·더 진한 잉크색(`--ink-strong #1E293B`)으로 올리고 `참고가` 라벨·`2026-12 참고` 주석은 한 단계 물러나게 정리했습니다. 배지는 0.72rem + 내부 링 화이트 링·미세 그림자로 카드 이모지·이름과 계층이 분명해졌습니다.
+- **`prefers-reduced-motion` 존중**: CSS에서 카드 진입·카운터 팝 애니메이션을 끄고 지연을 0으로, JS 카운터도 `matchMedia('(prefers-reduced-motion: reduce)')`면 즉시 최종값으로 전환합니다.
+- CSP(`style-src 'self'`)를 깨지 않도록 인라인 `style` 속성을 쓰지 않았습니다(스태거는 `nth-child` CSS, 카운터는 `textContent`·클래스 토글만 사용).
+
+### 2) '스크립트 + AI 분업' 자동 전수 검사 — `verify_all.py`
+
+```bash
+python3 work/chefonkeep/verify_all.py          # 배포 전: 로컬 파일 + 내장 HTTP 서버 검사 → verify_all_local.log/.json
+python3 work/chefonkeep/verify_all.py --live   # 배포 후: GitHub Pages 라이브 URL 검사 → verify_all_live.log/.json
+```
+
+- **1. 한국어 제휴 링크 28종**: 상품 28종·id 고유·카테고리 10/10/8, `links.json` 28개 누락/추가 0, 빈 값·`#` 없음, 중복 0, 판매처별 형식(알리 `s.click.aliexpress.com/e/…` 5 · 테무 `temu.to/k/…` 5 · 토스쇼핑 `toss.shopping/_m/…` 6 · G마켓 `bestmore.net/click.php?…A100712946…tu=…gmarket.co.kr/n/search?keyword=` 12), 앱 링크 해석 28/28, `details`·연결 플랫폼 4곳.
+- **2. 일본어 제휴 링크 28종**: Amazon.co.jp 18종 `https://www.amazon.co.jp/dp/{ASIN 10자}?tag=chefonkeep-22`(ASIN 18개 고유), AliExpress 10종 `ja.aliexpress.com/w/wholesale-{q}.html` 템플릿 해석, 링크 해석 28/28(override 18 + template 10), 승인 5종 링크 보관.
+- **3. HTTP 200**: 한국어·일본어 홈, 개인정보처리방침 한·일, style/app/track/jp app, 데이터 JSON 4종, favicon·og-image·sitemap(7 URL)·robots·Google 확인 파일.
+- **4. GA4**: `G-MF7DFGFS0F`, `gtag/js?id=`, `affiliate_click`·`utm_landing` 파라미터, 수동 `page_view` 미전송, 한·일 로드 순서·CSP 허용, 방침 고지.
+- **5. 금지 문구 부재**: 모든 HTML에서 `쿠팡 파트너스`·`쿠팡`·`coupang`·`미가입`·`준비 중` 등 0건, 푸터에 쿠팡 없음·연결 4곳만 고지, 어떤 링크에도 `coupang.com` 없음, `store=coupang` 0건, placeholder/예시 URL 없음.
+- **6. 기존 기능 보존**: 푸터 제휴 고지 2종, 개인정보처리방침 링크, 문의·운영자, hreflang, 검색·탭·빈 상태·로드 에러 DOM, 인라인 스크립트/`style` 속성 없음, JSON-LD ItemList 28종 순서, 일본어 고지·Amazonアソシエイト·한국어판 링크.
+- **7. 모션·접근성**: `@keyframes cardIn`·스태거 `nth-child`·`countPop`·`--ease-spring`·hover/active/`(hover: none)`·`no-enter`·`prefers-reduced-motion`(CSS·JS)·rAF 카운터·첫 렌더 즉시 표시·최종값 스냅·`innerHTML` 미사용.
+- **8. 데이터 무결성**: 한·일 상품 id 집합 동일, 필수 필드, 외부 CDN/`@import` 없음.
+- `e2e_test.py`에는 `test_motion` 25건(카운터 중간값 경유·스태거 지연·호버/액티브 변형·가격/배지 시인성·reduced-motion 즉시 전환 등), `e2e_jp_test.py`에는 일본어 카운터·`cardIn` 검사 3건을 추가했습니다.
